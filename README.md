@@ -1,15 +1,17 @@
 # CO1005 — Ôn Tập Nhập Môn Điện Toán (Introduction to Computing | HCMUT HK261)
 
-Trang web luyện thi cuối kỳ môn **Nhập Môn Điện Toán (CO1005 — Introduction to Computing)** Trường ĐH Bách Khoa TP.HCM (HCMUT) HK261 với giao diện **ColorOS 17 Glassmorphism**, đề thi **100% tiếng Anh** chuẩn lớp CC01/CC02/CC04 kèm **giải thích song ngữ Việt–Anh** và **Trace Table** chi tiết.
+Trang web luyện thi cuối kỳ môn **Nhập Môn Điện Toán (CO1005 — Introduction to Computing)** Trường ĐH Bách Khoa TP.HCM (HCMUT) HK261 với giao diện **Warmly Tactile Study Studio** (Sáng Warmly Apricot / Tối Smoked Espresso + 4 bảng màu không gian), đề thi **100% tiếng Anh** chuẩn lớp CC01/CC02/CC04 kèm **giải thích song ngữ Việt–Anh** và **Trace Table** chi tiết.
+
+- **Web trực tuyến (GitHub Pages):** https://nguyengiaphu1.github.io/co1005-intro-computing-prep/
 
 ## Tính năng nổi bật
 - **245 câu hỏi tuyển chọn (chuẩn Ma trận chính thức HK261):**
   - Đủ **20/20 câu Slide Final Exam Review HK261** (đã đối chiếu đáp án bản 65 slide).
   - Bám sát toàn bộ 10 chương cốt lõi từ trang web môn học CO1005 + **35 câu Hard Boss Vận dụng & Phân tích** nhắm vào 53,33% câu khó của đề năm nay.
   - Tô sáng cú pháp **C++17, SQL, Toy Machine ASM, YOLO UNO** và **12 loại sơ đồ SVG trực quan** (kèm SVG động 4 mắt xe dò line YOLO UNO).
-- **Đấu trường Săn Bẫy (`Săn Bẫy`) & Cẩm nang 48 Bẫy S/A-Tier:**
-  - Mổ xẻ trực diện **48 bẫy kinh điển** trên cả 7 chủ đề theo cấu trúc *Thí sinh hay nghĩ (Myth) vs Sự thật (Truth) + Code phản ví dụ + Phá bẫy 3 giây*.
-  - Radar tiến độ theo 7 chủ đề và nút liên kết luyện trực tiếp nhóm câu dính từng bẫy.
+- **Trang riêng Cẩm nang Bẫy (`Cẩm nang Bẫy 48` — `#guide`):**
+  - Không còn nằm trong ngăn kéo phụ mà là **1 trang toàn màn hình riêng biệt** với 3 phân mục trượt mượt (`48 Bẫy S/A-Tier`, `Cú pháp & API`, `Ma trận & Công thức`).
+  - Mổ xẻ trực diện **48 bẫy kinh điển** trên cả 7 chủ đề theo cấu trúc *Thí sinh hay nghĩ (Myth) vs Sự thật (Truth) + Code phản ví dụ + Phá bẫy 3 giây*, kèm Radar 7 chủ đề, tìm kiếm tức thì và nút luyện trực tiếp nhóm câu dính từng bẫy.
 - **Thi thử bám sát Ma trận chính thức HK261 (45 câu · 60 phút):**
   - Tự động bốc đề khớp từng ô **7 Chủ đề × 4 Mức độ nhận thức (Ghi nhớ 8 · Thông hiểu 13 · Vận dụng 15 · Phân tích 9)**.
   - Hỗ trợ thêm 3 chế độ: Bộ 20 câu Revision, Đề Săn Bẫy 30 câu, và **Ma trận tùy chỉnh (Custom)**.
@@ -26,7 +28,7 @@ Trang web luyện thi cuối kỳ môn **Nhập Môn Điện Toán (CO1005 — I
   ```bash
   python -m http.server 8766
   ```
-- Chạy kiểm thử tự động 245 câu tĩnh + Ma trận 7×4 + 650 câu sinh động:
+- Chạy kiểm thử tự động 245 câu tĩnh + Ma trận 7×4 + 1.300 câu sinh động:
   ```bash
   node scripts/validate_bank.mjs
   ```

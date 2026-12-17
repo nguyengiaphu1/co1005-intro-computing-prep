@@ -1,13 +1,14 @@
 /* ==========================================================================
    CO1005 Introduction to Computing (HK261) — Main SPA Controller
-   Modes: Practice (245 Qs) | Trap Arena (48 Traps) | Mock Exam (45Q/60m)
-          | Unlimited Structural & AI Generator | Browse
-   + Slide-Over Guide Drawer (Traps / API / Official 7x4 Matrix & Checklist)
+   Warmly Tactile Study Studio Edition
+   Modes: Practice (245 Qs) | Mock Exam (45Q/60m) | Unlimited Structural & AI
+          | Full History Hub | Browse | Dedicated Guide & 48 Traps Page
    ========================================================================== */
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'co1005_ic_prep_v1';
+  const STORAGE_KEY = 'co1005_ic_prep_v2';
+  const LEGACY_STORAGE_KEY = 'co1005_ic_prep_v1';
   const LETTERS = ['A', 'B', 'C', 'D'];
   const BLOOM_LABELS = {
     Remember: 'Ghi nhớ',
@@ -28,8 +29,8 @@
   const state = {
     mode: 'practice',
     theme: 'light',
-    wallpaper: 'aqua',
-    blur: 8,
+    wallpaper: 'warm',
+    blur: 14,
     motion: true,
     // Practice
     order: ALL_QUESTIONS.map((q) => q.id),
@@ -42,9 +43,11 @@
     trapIdFilter: null,
     instantGrade: true,
     currentPos: 0,
-    // Trap Arena
-    trapArenaCat: 'all',
-    trapArenaTier: 'all',
+    // Dedicated Guide Page (Traps / APIs / Matrix & Formulas)
+    guideTab: 'traps',
+    guideTrapCat: 'all',
+    guideTrapTier: 'all',
+    guideQuery: '',
     // Exam
     examPreset: 'matrix45',
     examActive: false,
@@ -79,21 +82,25 @@
     browseShowAns: true,
     browseUserPick: {},
     browseOpenExp: {},
-    // Drawer
-    drawerTab: 'traps',
-    drawerTrapCat: 'all',
-    drawerQuery: ''
+    genHistOnlyWrong: false
   };
 
   // ==================== PERSISTENCE ====================
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      let isMigrated = false;
+      if (!raw) {
+        raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        isMigrated = Boolean(raw);
+      }
       if (!raw) return;
       const saved = JSON.parse(raw);
       if (saved.theme) state.theme = saved.theme;
-      if (saved.wallpaper) state.wallpaper = saved.wallpaper;
-      if (typeof saved.blur === 'number') state.blur = saved.blur;
+      if (!isMigrated) {
+        if (saved.wallpaper) state.wallpaper = saved.wallpaper;
+        if (typeof saved.blur === 'number') state.blur = saved.blur;
+      }
       if (typeof saved.motion === 'boolean') state.motion = saved.motion;
       if (saved.answers && typeof saved.answers === 'object') state.answers = saved.answers;
       if (saved.revealed && typeof saved.revealed === 'object') state.revealed = saved.revealed;
@@ -269,12 +276,17 @@
   }
 
   // ==================== APPEARANCE ====================
-  function applyAppearance() {
+  function applyAppearance(instantTheme) {
     const root = document.documentElement;
+    if (instantTheme) root.classList.add('theme-switching');
     root.setAttribute('data-theme', state.theme);
     root.setAttribute('data-wallpaper', state.wallpaper);
     root.style.setProperty('--glass-blur', state.blur + 'px');
     root.classList.toggle('motion-paused', !state.motion);
+    if (instantTheme) {
+      void root.offsetHeight;
+      requestAnimationFrame(() => root.classList.remove('theme-switching'));
+    }
 
     document.getElementById('blurSlider').value = String(state.blur);
     document.getElementById('blurValueLabel').textContent = state.blur + 'px';
@@ -311,7 +323,45 @@
     actuallySwitchMode(newMode);
   }
 
+  // ==================== SLIDING SEGMENTED THUMB ====================
+  function syncSegmentedThumb(navEl, thumbEl, instant) {
+    if (!navEl || !thumbEl) return;
+    const activeBtn = navEl.querySelector('.active');
+    if (!activeBtn) return;
+    if (activeBtn.offsetWidth === 0) {
+      requestAnimationFrame(() => syncSegmentedThumb(navEl, thumbEl, true));
+      return;
+    }
+    const left = activeBtn.offsetLeft;
+    const width = activeBtn.offsetWidth;
+    if (instant) {
+      thumbEl.classList.add('no-transition');
+      thumbEl.style.width = width + 'px';
+      thumbEl.style.transform = `translateX(${left}px)`;
+      navEl.classList.add('has-thumb');
+      thumbEl.classList.add('ready');
+      void thumbEl.offsetWidth;
+      requestAnimationFrame(() => thumbEl.classList.remove('no-transition'));
+    } else {
+      navEl.classList.add('has-thumb');
+      thumbEl.classList.add('ready');
+      thumbEl.style.width = width + 'px';
+      thumbEl.style.transform = `translateX(${left}px)`;
+    }
+  }
+
+  function syncAllThumbs(instant) {
+    syncSegmentedThumb(document.getElementById('modeTabs'), document.getElementById('modeTabThumb'), instant);
+    if (state.mode === 'guide') {
+      syncSegmentedThumb(document.getElementById('guidePageTabs'), document.getElementById('guideTabThumb'), instant);
+    }
+  }
+
   function actuallySwitchMode(newMode) {
+    if (newMode === 'guide' && state.examActive && !state.examSubmitted) {
+      showToast('Trang Cẩm nang Bẫy đã khóa trong phòng thi!');
+      return;
+    }
     state.mode = newMode;
     try { history.replaceState(null, '', '#' + newMode); } catch (_) {}
     document.querySelectorAll('.mode-tab').forEach((tab) => {
@@ -324,22 +374,24 @@
       sec.hidden = !active;
       sec.classList.toggle('active', active);
     });
+    syncSegmentedThumb(document.getElementById('modeTabs'), document.getElementById('modeTabThumb'), false);
     if (newMode === 'practice') renderPractice();
-    else if (newMode === 'traps') renderTrapArena();
+    else if (newMode === 'guide') renderGuidePage(true);
     else if (newMode === 'generator') {
       if (!state.genCurrent && state.genEngine === 'algo') nextGeneratedQuestion();
       else renderGeneratorCard();
+      renderInlineGenHistory();
     } else if (newMode === 'history') renderHistory();
     else if (newMode === 'browse') renderBrowse();
   }
 
   function updateGuideLock() {
     const locked = state.examActive && !state.examSubmitted;
-    const btn = document.getElementById('openGuideBtn');
-    const lbl = document.getElementById('guideBtnLabel');
-    btn.disabled = locked;
-    lbl.textContent = locked ? 'Đã khóa (Phòng thi)' : 'Cẩm nang Bẫy';
-    if (locked) closeDrawer();
+    const btn = document.getElementById('guideModeTab');
+    const lbl = document.getElementById('guideTabLabel');
+    if (btn) btn.disabled = locked;
+    if (lbl) lbl.textContent = locked ? 'Đã khóa (Phòng thi)' : 'Cẩm nang Bẫy';
+    syncSegmentedThumb(document.getElementById('modeTabs'), document.getElementById('modeTabThumb'), true);
   }
 
   // ==================== PRACTICE MODE ====================
@@ -597,86 +649,6 @@
     }
     saveState();
     renderPractice();
-  }
-
-  // ==================== TRAP ARENA (SĂN BẪY CHUYÊN SÂU) ====================
-  function renderTrapArena() {
-    const traps = (window.CS_GUIDE && window.CS_GUIDE.traps) || [];
-    const radar = document.getElementById('trapRadarGrid');
-    radar.innerHTML = CATEGORIES.map((c) => {
-      const catTraps = traps.filter((t) => t.topic === c.id);
-      const catTrapQs = ALL_QUESTIONS.filter((q) => q.cat === c.id && q.isTrap);
-      const solved = catTrapQs.filter((q) => state.answers[q.id] === q.answer).length;
-      const pct = catTrapQs.length ? Math.round((solved / catTrapQs.length) * 100) : 0;
-      return `
-        <button type="button" class="radar-card" data-radar-cat="${c.id}">
-          <span class="radar-name">${esc(c.short)}</span>
-          <span class="radar-meta"><span>${catTraps.length} bẫy</span><strong style="color:var(--accent)">${solved}/${catTrapQs.length} câu (${pct}%)</strong></span>
-          <div class="progress-track" style="height:5px;margin-top:2px;"><div class="progress-fill" style="width:${pct}%"></div></div>
-        </button>
-      `;
-    }).join('');
-    radar.querySelectorAll('.radar-card').forEach((btn) => {
-      btn.onclick = () => {
-        state.trapArenaCat = btn.dataset.radarCat;
-        renderTrapArena();
-      };
-    });
-
-    const pills = document.getElementById('trapCatPills');
-    pills.innerHTML = `<button type="button" class="gen-pill ${state.trapArenaCat === 'all' ? 'active' : ''}" data-tcat="all">Tất cả (${traps.length} bẫy)</button>` +
-      CATEGORIES.map((c) => {
-        const cnt = traps.filter((t) => t.topic === c.id).length;
-        return `<button type="button" class="gen-pill ${String(state.trapArenaCat) === String(c.id) ? 'active' : ''}" data-tcat="${c.id}">${esc(c.short)} (${cnt})</button>`;
-      }).join('');
-    pills.querySelectorAll('.gen-pill').forEach((p) => {
-      p.onclick = () => { state.trapArenaCat = p.dataset.tcat; renderTrapArena(); };
-    });
-
-    const filtered = traps.filter((t) => {
-      if (state.trapArenaCat !== 'all' && String(t.topic) !== String(state.trapArenaCat)) return false;
-      if (state.trapArenaTier !== 'all' && t.tier !== state.trapArenaTier) return false;
-      return true;
-    });
-
-    const grid = document.getElementById('trapArenaGrid');
-    grid.innerHTML = filtered.map((t) => {
-      const linkedCount = ALL_QUESTIONS.filter((q) => q.trapId === t.id).length;
-      const catShort = (CAT_MAP[t.topic] && CAT_MAP[t.topic].short) || ('Chủ đề ' + t.topic);
-      return `
-        <article class="glass-panel trap-arena-card tier-${t.tier}">
-          <div class="q-header">
-            <div class="q-pills">
-              <span class="pill ${t.tier === 'S' ? 'pill-trap-s' : 'pill-trap'}">${t.tier === 'S' ? '☠️ S-Tier' : '⚡ A-Tier'} · ${esc(t.id)}</span>
-              <span class="pill">${esc(catShort)}</span>
-            </div>
-          </div>
-          <h3 style="margin:0;font-size:15.5px;font-weight:800;">${esc(t.title)}</h3>
-          <div class="trap-compare">
-            <div class="trap-myth"><span class="trap-label-mini">✗ Thí sinh hay nghĩ</span>${esc(t.myth)}</div>
-            <div class="trap-truth"><span class="trap-label-mini">✓ Sự thật chuẩn đề</span>${esc(t.truth)}</div>
-          </div>
-          ${t.code ? renderCodeBlock(t.code, t.topic === 4 ? 'SQL' : t.topic === 3 ? 'Toy ASM' : t.topic === 7 ? 'YOLO UNO' : 'C++17') : ''}
-          <div class="exp-tip" style="font-size:12.5px;"><strong>🛡️ Phá bẫy 3 giây:</strong> ${esc(t.fix)}</div>
-          <div class="trap-arena-foot">
-            <span class="muted-text" style="font-size:12px;">Liên kết <strong>${linkedCount}</strong> câu thực chiến</span>
-            ${linkedCount > 0 ? `<button type="button" class="glass-btn btn-accent-soft" style="min-height:32px;padding:4px 12px;font-size:12px;" data-practice-trap="${esc(t.id)}">Luyện ${linkedCount} câu này →</button>` : ''}
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    grid.querySelectorAll('[data-practice-trap]').forEach((btn) => {
-      btn.onclick = () => {
-        state.catFilter = 'all';
-        state.statusFilter = 'all';
-        state.trapIdFilter = btn.dataset.practiceTrap;
-        document.getElementById('catFilter').value = 'all';
-        document.getElementById('statusFilter').value = 'all';
-        state.currentPos = 0;
-        actuallySwitchMode('practice');
-      };
-    });
   }
 
   // ==================== MOCK EXAM MODE (OFFICIAL 7x4 HK261 MATRIX!) ====================
@@ -1056,7 +1028,7 @@
 
   // ==================== INFINITE STRUCTURAL & AI GENERATOR ====================
   function syncEngineTabs() {
-    document.querySelectorAll('.engine-tab').forEach((t) => {
+    document.querySelectorAll('#view-generator .engine-tab').forEach((t) => {
       t.classList.toggle('active', t.dataset.engine === state.genEngine);
     });
     document.getElementById('genAlgoControls').hidden = state.genEngine !== 'algo';
@@ -1212,6 +1184,78 @@
     };
     document.getElementById('genNextTopBtn').onclick = onNext;
     document.getElementById('genNextBotBtn').onclick = onNext;
+    renderInlineGenHistory();
+  }
+
+  function renderInlineGenHistory() {
+    const host = document.getElementById('genHistoryCard');
+    if (!host) return;
+    const total = state.genHistory.length;
+    const wrongCnt = state.genHistory.filter((x) => !x.isOk).length;
+    const shown = (state.genHistOnlyWrong ? state.genHistory.filter((x) => !x.isOk) : state.genHistory).slice(0, 8);
+
+    host.innerHTML = `
+      <div class="gen-history-head">
+        <div>
+          <h2 class="gen-history-title">Lịch sử Vô hạn ∞ &amp; AI gần đây (${total})</h2>
+          <p class="muted-text" style="font-size:13px;">Tự động lưu từng câu bạn vừa giải để bấm mở xem lại lời giải hoặc ôn lại câu làm sai ngay tại đây.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          ${total > 0 ? `
+            <label class="instant-toggle" style="margin-left:0;">
+              <input type="checkbox" id="inlineGenOnlyWrong" ${state.genHistOnlyWrong ? 'checked' : ''}>
+              <span>Chỉ câu sai (${wrongCnt})</span>
+            </label>
+          ` : ''}
+          <button type="button" class="glass-btn btn-accent-soft" style="min-height:34px;padding:5px 13px;font-size:12.5px;" id="openFullGenHistBtn">
+            Mở Trung tâm Lịch sử →
+          </button>
+        </div>
+      </div>
+      ${total === 0 ? `
+        <div class="muted-text" style="font-size:13.5px;padding:6px 0;">Chưa có câu nào trong lịch sử. Hãy chọn 1 đáp án ở thẻ bài phía trên để bắt đầu ghi nhận chuỗi đúng &amp; lưu lịch sử tự động!</div>
+      ` : (shown.length === 0 ? `
+        <div class="muted-text" style="font-size:13.5px;padding:6px 0;">Tuyệt vời! Bạn chưa làm sai câu nào trong ${total} câu Vô hạn đã lưu.</div>
+      ` : `
+        <div class="gen-history-list">
+          ${shown.map((it) => {
+            const idx = state.genHistory.indexOf(it);
+            const q = it.q;
+            return `
+              <div class="gen-hist-item">
+                <div class="gen-hist-top">
+                  <div class="q-pills">
+                    <span class="pill ${it.isOk ? 'pill-correct' : 'pill-wrong'}">${it.isOk ? '✓ Đúng' : '✗ Sai'}</span>
+                    <span class="pill pill-accent">${q.isAI ? '✨ AI' : '∞ Algo'} · ${esc(q.badge || 'Variant')}</span>
+                    <span class="pill">${esc(formatDateTime(it.ts))}</span>
+                  </div>
+                  <button type="button" class="glass-btn" style="min-height:30px;padding:4px 11px;font-size:12px;" data-inline-reopen="${idx}">Xem lại bài này</button>
+                </div>
+                <div style="font-weight:700;font-size:13.8px;color:var(--ink);">${esc(q.stem)}</div>
+                <div class="muted-text" style="font-size:12.5px;">Bạn chọn: <strong>${LETTERS[it.chosen]}</strong> • Đáp án đúng: <strong style="color:var(--success)">${LETTERS[q.answer]} (${esc(q.options[q.answer] || '')})</strong></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `)}
+    `;
+
+    const chk = document.getElementById('inlineGenOnlyWrong');
+    if (chk) chk.onchange = (e) => { state.genHistOnlyWrong = e.target.checked; renderInlineGenHistory(); };
+    const openFullBtn = document.getElementById('openFullGenHistBtn');
+    if (openFullBtn) openFullBtn.onclick = () => { state.historyTab = 'generator'; switchMode('history'); };
+    host.querySelectorAll('[data-inline-reopen]').forEach((b) => {
+      b.onclick = () => {
+        const it = state.genHistory[Number(b.dataset.inlineReopen)];
+        if (!it) return;
+        state.genEngine = it.q.isAI ? 'ai' : 'algo';
+        syncEngineTabs();
+        state.genCurrent = JSON.parse(JSON.stringify(it.q));
+        state.genChosen = it.chosen;
+        renderGeneratorCard();
+        document.getElementById('genQuestionCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
   }
 
   async function triggerAiGenerate() {
@@ -1664,99 +1708,287 @@
     });
   }
 
-  // ==================== SLIDE-OVER REFERENCE DRAWER ====================
-  function openDrawer() {
-    if (state.examActive && !state.examSubmitted) {
-      showToast('Cẩm nang đã khóa trong phòng thi!');
+  // ==================== DEDICATED GUIDE & 48 TRAPS FULL PAGE ====================
+  function renderGuidePage(instantThumb) {
+    const body = document.getElementById('guidePageBody');
+    const guide = window.CS_GUIDE;
+    if (!body || !guide) return;
+
+    document.querySelectorAll('#guidePageTabs .guide-tab').forEach((t) => {
+      const active = t.dataset.dtab === state.guideTab;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
+    syncSegmentedThumb(document.getElementById('guidePageTabs'), document.getElementById('guideTabThumb'), Boolean(instantThumb));
+
+    if (state.guideTab === 'traps') {
+      const traps = guide.traps || [];
+      const radarHtml = CATEGORIES.map((c) => {
+        const catTraps = traps.filter((t) => t.topic === c.id);
+        const catTrapQs = ALL_QUESTIONS.filter((q) => q.cat === c.id && q.isTrap);
+        const solved = catTrapQs.filter((q) => state.answers[q.id] === q.answer).length;
+        const pct = catTrapQs.length ? Math.round((solved / catTrapQs.length) * 100) : 0;
+        const isActive = String(state.guideTrapCat) === String(c.id);
+        return `
+          <button type="button" class="radar-card ${isActive ? 'active' : ''}" data-radar-cat="${c.id}">
+            <span class="radar-name">${esc(c.short)}</span>
+            <span class="radar-meta"><span>${catTraps.length} bẫy</span><strong style="color:var(--accent-strong)">${solved}/${catTrapQs.length} (${pct}%)</strong></span>
+            <div class="progress-track" style="height:5px;margin-top:2px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </button>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="glass-panel guide-toolbar">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:14.5px;color:var(--ink);">Radar Quét Bẫy Theo 7 Chủ Đề HK261</strong>
+              <span class="muted-text" style="font-size:12.5px;margin-left:8px;">(Bấm vào chủ đề để lọc nhanh các bẫy tương ứng)</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="glass-btn btn-primary" style="min-height:36px;padding:6px 14px;font-size:12.8px;" id="guideLaunchAllTrapsBtn">Luyện ngay tất cả câu Bẫy →</button>
+              <button type="button" class="glass-btn btn-warning-soft" style="min-height:36px;padding:6px 14px;font-size:12.8px;" id="guideLaunchMutatorBtn">Biến Thể Phá Bẫy (∞)</button>
+            </div>
+          </div>
+
+          <div class="trap-radar-grid" id="guideTrapRadar">${radarHtml}</div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <div class="search-box-wrap" style="min-width:220px;">
+              <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="guideSearchInput" class="glass-input" placeholder="Tìm nhanh bẫy (switch, static, MAR, HAVING, NULL, delay, active-low...)" value="${esc(state.guideQuery)}">
+            </div>
+            <select id="guideTrapCatSelect" class="glass-select" aria-label="Lọc bẫy theo chủ đề">
+              <option value="all">Cả 7 chủ đề (${traps.length} bẫy)</option>
+              ${CATEGORIES.map((c) => {
+                const cnt = traps.filter((t) => t.topic === c.id).length;
+                return `<option value="${c.id}" ${String(state.guideTrapCat) === String(c.id) ? 'selected' : ''}>${esc(c.short)} (${cnt})</option>`;
+              }).join('')}
+            </select>
+            <select id="guideTrapTierSelect" class="glass-select" aria-label="Lọc bẫy theo cấp độ">
+              <option value="all" ${state.guideTrapTier === 'all' ? 'selected' : ''}>Tất cả cấp độ (S &amp; A-Tier)</option>
+              <option value="S" ${state.guideTrapTier === 'S' ? 'selected' : ''}>☠️ Chỉ Bẫy S-Tier (Chí mạng)</option>
+              <option value="A" ${state.guideTrapTier === 'A' ? 'selected' : ''}>⚡ Chỉ Bẫy A-Tier (Hay nhầm)</option>
+            </select>
+          </div>
+          <div class="muted-text" style="font-size:12.5px;" id="guideTrapCountMeta"></div>
+        </div>
+        <div class="guide-grid" id="guideTrapsGrid"></div>
+      `;
+
+      document.getElementById('guideLaunchAllTrapsBtn').onclick = () => {
+        state.catFilter = 'all';
+        state.statusFilter = 'trap';
+        state.trapIdFilter = null;
+        document.getElementById('catFilter').value = 'all';
+        document.getElementById('statusFilter').value = 'trap';
+        state.currentPos = 0;
+        actuallySwitchMode('practice');
+      };
+      document.getElementById('guideLaunchMutatorBtn').onclick = () => {
+        state.genEngine = 'algo';
+        state.genType = 'structural_mutator';
+        syncEngineTabs();
+        renderGenPills();
+        nextGeneratedQuestion();
+        actuallySwitchMode('generator');
+      };
+      document.getElementById('guideTrapRadar').querySelectorAll('.radar-card').forEach((btn) => {
+        btn.onclick = () => {
+          const cid = btn.dataset.radarCat;
+          state.guideTrapCat = String(state.guideTrapCat) === String(cid) ? 'all' : cid;
+          document.getElementById('guideTrapCatSelect').value = String(state.guideTrapCat);
+          document.getElementById('guideTrapRadar').querySelectorAll('.radar-card').forEach((b) => {
+            b.classList.toggle('active', String(state.guideTrapCat) === String(b.dataset.radarCat));
+          });
+          renderGuideTrapsList();
+        };
+      });
+      document.getElementById('guideSearchInput').oninput = (e) => {
+        state.guideQuery = e.target.value;
+        renderGuideTrapsList();
+      };
+      document.getElementById('guideTrapCatSelect').onchange = (e) => {
+        state.guideTrapCat = e.target.value;
+        document.getElementById('guideTrapRadar').querySelectorAll('.radar-card').forEach((b) => {
+          b.classList.toggle('active', String(state.guideTrapCat) === String(b.dataset.radarCat));
+        });
+        renderGuideTrapsList();
+      };
+      document.getElementById('guideTrapTierSelect').onchange = (e) => {
+        state.guideTrapTier = e.target.value;
+        renderGuideTrapsList();
+      };
+
+      renderGuideTrapsList();
       return;
     }
-    document.getElementById('guideBackdrop').hidden = false;
-    document.getElementById('guideDrawer').hidden = false;
-    renderDrawerBody();
-  }
 
-  function closeDrawer() {
-    document.getElementById('guideBackdrop').hidden = true;
-    document.getElementById('guideDrawer').hidden = true;
-  }
-
-  function renderDrawerBody() {
-    const body = document.getElementById('drawerBody');
-    const guide = window.CS_GUIDE;
-    document.querySelectorAll('.drawer-tab').forEach((t) => {
-      t.classList.toggle('active', t.dataset.dtab === state.drawerTab);
-    });
-
-    if (state.drawerTab === 'traps') {
-      const q = state.drawerQuery.toLowerCase();
-      const filtered = guide.traps.filter((t) => {
-        if (state.drawerTrapCat !== 'all' && String(t.topic) !== String(state.drawerTrapCat)) return false;
-        if (q && !`${t.id} ${t.title} ${t.myth} ${t.truth} ${t.fix}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
+    if (state.guideTab === 'apis') {
       body.innerHTML = `
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input type="search" id="drawerSearchInput" class="glass-input" style="flex:1;min-width:160px;" placeholder="Tìm bẫy (switch, static, NULL, delay...)" value="${esc(state.drawerQuery)}">
-          <select id="drawerTrapCatSelect" class="glass-select">
-            <option value="all">Cả 7 chủ đề (${guide.traps.length})</option>
-            ${CATEGORIES.map((c) => `<option value="${c.id}" ${String(state.drawerTrapCat) === String(c.id) ? 'selected' : ''}>${esc(c.short)}</option>`).join('')}
-          </select>
-        </div>
-        ${filtered.map((t) => `
-          <div class="trap-card">
-            <div class="ic-card-head">
-              <span class="ic-code">${esc(t.id)} · ${esc((CAT_MAP[t.topic] && CAT_MAP[t.topic].short) || '')}</span>
-              <span class="pill ${t.tier === 'S' ? 'pill-trap-s' : 'pill-trap'}">${t.tier}-Tier</span>
-            </div>
-            <div class="ic-name">${esc(t.title)}</div>
-            <div class="ic-detail"><strong style="color:var(--danger)">✗ Hay nhầm:</strong> ${esc(t.myth)}</div>
-            <div class="ic-detail"><strong style="color:var(--success)">✓ Sự thật:</strong> ${esc(t.truth)}</div>
-            <div class="ic-tip"><strong>🛡️ Phá bẫy:</strong> ${esc(t.fix)}</div>
-          </div>
-        `).join('')}
-      `;
-      document.getElementById('drawerSearchInput').oninput = (e) => { state.drawerQuery = e.target.value; renderDrawerBody(); };
-      document.getElementById('drawerTrapCatSelect').onchange = (e) => { state.drawerTrapCat = e.target.value; renderDrawerBody(); };
-    } else if (state.drawerTab === 'apis') {
-      body.innerHTML = guide.apis.map((a) => `
-        <div class="ic-card">
-          <div class="ic-card-head">
-            <span class="ic-code">${esc(a.code)}</span>
-            <span class="pill">${esc(a.family)}</span>
-          </div>
-          <div class="ic-name">${esc(a.name)}</div>
-          <div class="ic-detail">${esc(a.detail)}</div>
-          <div class="ic-tip"><strong>Mẹo đi thi:</strong> ${esc(a.tip)}</div>
-        </div>
-      `).join('');
-    } else {
-      const m = guide.matrix;
-      const matrixTable = `
-        <div class="formula-card">
-          <div class="ic-name" style="margin-bottom:6px;color:var(--accent);">📋 ${esc(m.title)} (${m.totalQuestions} câu · ${m.durationMin} phút)</div>
-          <div class="trace-table-wrap">
-            <table class="trace-table">
-              <thead><tr><th>Chủ đề</th><th>Ghi nhớ</th><th>Hiểu</th><th>Vận dụng</th><th>Phân tích</th><th>Tổng</th></tr></thead>
-              <tbody>
-                ${m.rows.map((r) => `<tr><td>${r.cat}. ${esc(CAT_MAP[r.cat].short.replace(/^\d+\.\s*/, ''))}</td><td>${r.Remember}</td><td>${r.Understand}</td><td>${r.Apply}</td><td>${r.Analyze}</td><td><strong>${r.total}</strong></td></tr>`).join('')}
-                <tr><td><strong>Tổng cộng</strong></td><td><strong>${m.bloomTotals.Remember}</strong></td><td><strong>${m.bloomTotals.Understand}</strong></td><td><strong>${m.bloomTotals.Apply}</strong></td><td><strong>${m.bloomTotals.Analyze}</strong></td><td><strong>${m.totalQuestions}</strong></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-      body.innerHTML = matrixTable + guide.formulas.map((grp) => `
-        <div class="formula-card">
-          <div class="ic-name" style="margin-bottom:4px;color:var(--accent);">${esc(grp.group)}</div>
-          ${grp.items.map((it) => `
-            <div class="formula-row">
-              <span class="formula-k">${esc(it.k)}</span>
-              <span class="formula-v">${esc(it.v)}</span>
-            </div>
+        <div class="guide-grid">
+          ${guide.apis.map((a) => `
+            <article class="ic-card">
+              <div class="ic-card-head">
+                <span class="ic-code">${esc(a.code)}</span>
+                <span class="pill pill-accent">${esc(a.family)}</span>
+              </div>
+              <div class="ic-name">${esc(a.name)}</div>
+              <div class="ic-detail">${esc(a.detail)}</div>
+              <div class="ic-tip"><strong>💡 Mẹo đi thi:</strong> ${esc(a.tip)}</div>
+            </article>
           `).join('')}
         </div>
-      `).join('');
+      `;
+      return;
     }
+
+    // Tab 3: Official 7x4 HK261 Matrix + Formulas & Checklist
+    const m = guide.matrix;
+    const remPct = ((m.bloomTotals.Remember / m.totalQuestions) * 100).toFixed(2) + '%';
+    const undPct = ((m.bloomTotals.Understand / m.totalQuestions) * 100).toFixed(2) + '%';
+    const appPct = ((m.bloomTotals.Apply / m.totalQuestions) * 100).toFixed(2) + '%';
+    const anaPct = ((m.bloomTotals.Analyze / m.totalQuestions) * 100).toFixed(2) + '%';
+
+    body.innerHTML = `
+      <div class="formula-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
+          <div>
+            <div class="ic-name" style="color:var(--accent-strong);font-size:17px;">📋 ${esc(m.title)}</div>
+            <div class="muted-text" style="font-size:13px;">Đề chính thức gồm <strong>${m.totalQuestions} câu trắc nghiệm</strong> • Thời gian <strong>${m.durationMin} phút</strong> • 53.33% là Vận dụng &amp; Phân tích</div>
+          </div>
+          <button type="button" class="glass-btn btn-primary" style="min-height:36px;padding:6px 15px;font-size:12.8px;" id="guideLaunchMatrixExamBtn">Thi thử đúng Ma trận 45 câu →</button>
+        </div>
+        <div class="trace-table-wrap">
+          <table class="trace-table matrix-table">
+            <thead>
+              <tr>
+                <th>TT &amp; Nội dung ôn tập</th>
+                <th>Ghi nhớ</th>
+                <th>Thông hiểu</th>
+                <th>Vận dụng</th>
+                <th>Phân tích</th>
+                <th>Tổng</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${m.rows.map((r) => `
+                <tr>
+                  <td><strong>${r.cat}.</strong> ${esc(CAT_MAP[r.cat] ? CAT_MAP[r.cat].name.replace(/^\d+\.\s*/, '') : 'Chủ đề ' + r.cat)}</td>
+                  <td>${r.Remember}</td>
+                  <td>${r.Understand}</td>
+                  <td>${r.Apply}</td>
+                  <td>${r.Analyze}</td>
+                  <td><strong>${r.total}</strong></td>
+                </tr>
+              `).join('')}
+              <tr>
+                <td><strong>Tổng số câu hỏi</strong></td>
+                <td><strong>${m.bloomTotals.Remember}</strong></td>
+                <td><strong>${m.bloomTotals.Understand}</strong></td>
+                <td><strong>${m.bloomTotals.Apply}</strong></td>
+                <td><strong>${m.bloomTotals.Analyze}</strong></td>
+                <td><strong>${m.totalQuestions}</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Tỷ lệ theo mức độ nhận thức</strong></td>
+                <td><strong>${remPct}</strong></td>
+                <td><strong>${undPct}</strong></td>
+                <td><strong>${appPct}</strong></td>
+                <td><strong>${anaPct}</strong></td>
+                <td><strong>100.00%</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="guide-grid">
+        ${guide.formulas.map((grp) => `
+          <div class="formula-card">
+            <div class="ic-name" style="margin-bottom:4px;color:var(--accent-strong);">${esc(grp.group)}</div>
+            ${grp.items.map((it) => `
+              <div class="formula-row">
+                <span class="formula-k">${esc(it.k)}</span>
+                <span class="formula-v">${esc(it.v)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    const launchBtn = document.getElementById('guideLaunchMatrixExamBtn');
+    if (launchBtn) {
+      launchBtn.onclick = () => {
+        state.examPreset = 'matrix45';
+        document.querySelectorAll('.preset-card').forEach((c) => c.classList.toggle('active', c.dataset.preset === 'matrix45'));
+        document.getElementById('customMatrixBox').hidden = true;
+        switchMode('exam');
+      };
+    }
+  }
+
+  function renderGuideTrapsList() {
+    const traps = (window.CS_GUIDE && window.CS_GUIDE.traps) || [];
+    const q = state.guideQuery.trim().toLowerCase();
+    const filtered = traps.filter((t) => {
+      if (state.guideTrapCat !== 'all' && String(t.topic) !== String(state.guideTrapCat)) return false;
+      if (state.guideTrapTier !== 'all' && t.tier !== state.guideTrapTier) return false;
+      if (q && !`${t.id} ${t.title} ${t.myth} ${t.truth} ${t.fix} ${t.code || ''}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    const meta = document.getElementById('guideTrapCountMeta');
+    if (meta) {
+      const sCount = filtered.filter((t) => t.tier === 'S').length;
+      meta.innerHTML = `Hiển thị <strong>${filtered.length}</strong> / ${traps.length} bẫy kinh điển (${sCount} S-Tier chí mạng · ${filtered.length - sCount} A-Tier hay nhầm)`;
+    }
+
+    const grid = document.getElementById('guideTrapsGrid');
+    if (!grid) return;
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="glass-panel empty-state" style="grid-column:1/-1;"><h3>Không tìm thấy bẫy phù hợp</h3><p class="muted-text">Thử xoá từ khóa tìm kiếm hoặc chọn lại "Cả 7 chủ đề".</p></div>';
+      return;
+    }
+
+    grid.innerHTML = filtered.map((t) => {
+      const linkedCount = ALL_QUESTIONS.filter((item) => item.trapId === t.id).length;
+      const catShort = (CAT_MAP[t.topic] && CAT_MAP[t.topic].short) || ('Chủ đề ' + t.topic);
+      return `
+        <article class="trap-card tier-${t.tier}">
+          <div class="ic-card-head">
+            <div class="q-pills">
+              <span class="pill ${t.tier === 'S' ? 'pill-trap-s' : 'pill-trap'}">${t.tier === 'S' ? '☠️ S-Tier' : '⚡ A-Tier'} · ${esc(t.id)}</span>
+              <span class="pill">${esc(catShort)}</span>
+            </div>
+          </div>
+          <h3 class="ic-name" style="margin:0;font-size:15.5px;font-weight:800;">${esc(t.title)}</h3>
+          <div class="trap-compare">
+            <div class="trap-myth"><span class="trap-label-mini">✗ Thí sinh hay nghĩ</span>${esc(t.myth)}</div>
+            <div class="trap-truth"><span class="trap-label-mini">✓ Sự thật chuẩn đề</span>${esc(t.truth)}</div>
+          </div>
+          ${t.code ? renderCodeBlock(t.code, t.topic === 4 ? 'SQL' : t.topic === 3 ? 'Toy ASM' : t.topic === 7 ? 'YOLO UNO' : 'C++17') : ''}
+          <div class="exp-tip" style="font-size:12.8px;"><strong>🛡️ Phá bẫy 3 giây:</strong> ${esc(t.fix)}</div>
+          <div class="trap-arena-foot">
+            <span class="muted-text" style="font-size:12.2px;">Liên kết <strong>${linkedCount}</strong> câu thực chiến</span>
+            ${linkedCount > 0 ? `<button type="button" class="glass-btn btn-accent-soft" style="min-height:32px;padding:4px 12px;font-size:12px;" data-practice-trap="${esc(t.id)}">Luyện ${linkedCount} câu này →</button>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    grid.querySelectorAll('[data-practice-trap]').forEach((btn) => {
+      btn.onclick = () => {
+        state.catFilter = 'all';
+        state.statusFilter = 'all';
+        state.trapIdFilter = btn.dataset.practiceTrap;
+        document.getElementById('catFilter').value = 'all';
+        document.getElementById('statusFilter').value = 'all';
+        state.currentPos = 0;
+        actuallySwitchMode('practice');
+      };
+    });
   }
 
   // ==================== POPULATE SELECTS & BOOT ====================
@@ -1785,7 +2017,7 @@
     // Theme & Appearance
     document.getElementById('themeToggleBtn').onclick = () => {
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyAppearance();
+      applyAppearance(true);
       saveState();
     };
     const pop = document.getElementById('appearancePopover');
@@ -1793,8 +2025,13 @@
     appBtn.onclick = (e) => {
       e.stopPropagation();
       const willOpen = pop.hidden;
+      pop.classList.remove('align-left');
       pop.hidden = !willOpen;
       appBtn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        const rect = pop.getBoundingClientRect();
+        if (rect.left < 12) pop.classList.add('align-left');
+      }
     };
     document.addEventListener('click', (e) => {
       if (!pop.hidden && !pop.contains(e.target) && e.target !== appBtn) {
@@ -1833,26 +2070,6 @@
       });
     };
 
-    // Trap Arena buttons
-    document.getElementById('trapTierFilter').onchange = (e) => { state.trapArenaTier = e.target.value; renderTrapArena(); };
-    document.getElementById('launchAllTrapsPracticeBtn').onclick = () => {
-      state.catFilter = 'all';
-      state.statusFilter = 'trap';
-      state.trapIdFilter = null;
-      document.getElementById('catFilter').value = 'all';
-      document.getElementById('statusFilter').value = 'trap';
-      state.currentPos = 0;
-      actuallySwitchMode('practice');
-    };
-    document.getElementById('launchTrapMutatorBtn').onclick = () => {
-      state.genEngine = 'algo';
-      state.genType = 'structural_mutator';
-      syncEngineTabs();
-      renderGenPills();
-      nextGeneratedQuestion();
-      actuallySwitchMode('generator');
-    };
-
     // Mock Exam
     document.querySelectorAll('.preset-card').forEach((card) => {
       card.onclick = () => {
@@ -1881,7 +2098,7 @@
     };
 
     // Generator engine tabs & AI config
-    document.querySelectorAll('.engine-tab').forEach((tab) => {
+    document.querySelectorAll('#view-generator .engine-tab').forEach((tab) => {
       tab.onclick = () => {
         state.genEngine = tab.dataset.engine;
         syncEngineTabs();
@@ -1939,12 +2156,17 @@
     document.getElementById('browseTagFilter').onchange = (e) => { state.browseTag = e.target.value; renderBrowse(); };
     document.getElementById('browseShowAnswers').onchange = (e) => { state.browseShowAns = e.target.checked; renderBrowse(); };
 
-    // Drawer
-    document.getElementById('openGuideBtn').onclick = openDrawer;
-    document.getElementById('closeGuideBtn').onclick = closeDrawer;
-    document.getElementById('guideBackdrop').onclick = closeDrawer;
-    document.querySelectorAll('.drawer-tab').forEach((t) => {
-      t.onclick = () => { state.drawerTab = t.dataset.dtab; renderDrawerBody(); };
+    // Dedicated Guide Page sub-tabs & Resize thumb sync & Hash navigation
+    document.querySelectorAll('#guidePageTabs .guide-tab').forEach((t) => {
+      t.onclick = () => { state.guideTab = t.dataset.dtab; renderGuidePage(false); };
+    });
+    window.addEventListener('resize', () => syncAllThumbs(true));
+    window.addEventListener('hashchange', () => {
+      const rawHash = (window.location.hash || '').replace('#', '');
+      const target = rawHash === 'traps' ? 'guide' : rawHash;
+      if (['practice', 'exam', 'generator', 'history', 'browse', 'guide'].includes(target) && target !== state.mode) {
+        switchMode(target);
+      }
     });
 
     // Modal
@@ -1960,10 +2182,6 @@
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (!document.getElementById('confirmModal').hidden) {
         if (e.key === 'Escape') closeConfirmModal();
-        return;
-      }
-      if (!document.getElementById('guideDrawer').hidden) {
-        if (e.key === 'Escape') closeDrawer();
         return;
       }
       const key = e.key.toLowerCase();
@@ -2020,11 +2238,16 @@
     document.getElementById('instantGradeCheck').checked = state.instantGrade;
     wireEvents();
     updateHistoryBadges();
-    const initialHash = (window.location.hash || '').replace('#', '');
-    if (['practice', 'traps', 'exam', 'generator', 'history', 'browse'].includes(initialHash)) {
+    const rawHash = (window.location.hash || '').replace('#', '');
+    const initialHash = rawHash === 'traps' ? 'guide' : rawHash;
+    if (['practice', 'exam', 'generator', 'history', 'browse', 'guide'].includes(initialHash)) {
       actuallySwitchMode(initialHash);
     } else {
       renderPractice();
+    }
+    syncAllThumbs(true);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => syncAllThumbs(true));
     }
   }
 
