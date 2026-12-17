@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-wallpaper="aqua">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn Tập Nhập Môn Điện Toán (245 Câu &amp; 48 Bẫy) — CO1005 | HCMUT HK261</title>
+  <meta name="description" content="Hệ thống ôn thi cuối kỳ CO1005 Introduction to Computing (Nhập môn Điện toán) ĐH Bách Khoa TP.HCM HK261 — 210 câu hỏi 7 chủ đề, Đấu trường Săn 48 Bẫy, Bộ sinh biến thể cấu trúc vô hạn & AI Generator.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- ColorOS 17 Luminous Liquid-Crystal Wallpaper Layer -->
+  <div class="wallpaper-stage" aria-hidden="true">
+    <div class="wp-mesh"></div>
+    <div class="wp-orb wp-orb-1"></div>
+    <div class="wp-orb wp-orb-2"></div>
+    <div class="wp-orb wp-orb-3"></div>
+    <div class="wp-orb wp-orb-4"></div>
+    <svg class="wp-ribbons" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="rib1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="var(--wp-rib-a)" stop-opacity="0.72"/>
+          <stop offset="50%" stop-color="var(--wp-rib-b)" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="var(--wp-rib-c)" stop-opacity="0.05"/>
+        </linearGradient>
+        <linearGradient id="rib2" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="var(--wp-rib-c)" stop-opacity="0.65"/>
+          <stop offset="60%" stop-color="var(--wp-rib-a)" stop-opacity="0.35"/>
+          <stop offset="100%" stop-color="var(--wp-rib-b)" stop-opacity="0.05"/>
+        </linearGradient>
+      </defs>
+      <path class="rib-path rib-a" d="M-120,680 C180,420 420,820 780,460 C1060,180 1280,360 1580,140 L1580,420 C1240,600 1020,380 740,680 C440,980 160,640 -120,880 Z" fill="url(#rib1)"/>
+      <path class="rib-path rib-b" d="M-80,180 C280,40 460,360 840,220 C1140,110 1320,380 1560,290 L1560,520 C1260,640 1080,310 780,440 C420,590 220,240 -80,380 Z" fill="url(#rib2)"/>
+      <circle class="wp-ring" cx="1180" cy="210" r="190" fill="none" stroke="var(--wp-ring-stroke)" stroke-width="2.2"/>
+      <circle class="wp-ring" cx="240" cy="720" r="240" fill="none" stroke="var(--wp-ring-stroke)" stroke-width="1.8"/>
+      <circle class="wp-ring" cx="760" cy="480" r="320" fill="none" stroke="var(--wp-ring-stroke)" stroke-width="1.2" stroke-dasharray="10 14"/>
+    </svg>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Glass Navigation Bar -->
+    <header class="glass-panel app-header" role="banner">
+      <div class="header-brand-wrap">
+        <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="Về trang luyện tập chính">
+          <span class="brand-badge">CS</span>
+          <span class="brand-text">
+            <span class="brand-title">Ôn Tập Nhập Môn Điện Toán</span>
+            <span class="brand-sub">CO1005 · Intro to Computing · HK261 HCMUT</span>
+          </span>
+        </button>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Chế độ học tập">
+        <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="practice">
+          Luyện tập <span class="tab-count" id="tabPracticeCount">245</span>
+        </button>
+        <button type="button" class="mode-tab mode-tab-trap" role="tab" aria-selected="false" data-mode="traps">
+          Săn Bẫy <span class="tab-count tab-count-trap" id="tabTrapCount">48</span>
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="exam">
+          Thi thử
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="generator">
+          Vô hạn ∞ &amp; AI
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="browse">
+          Tra cứu
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="glass-btn btn-warning-soft" id="openGuideBtn" aria-label="Mở Cẩm nang 48 Bẫy và API CO1005">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span id="guideBtnLabel">Cẩm nang Bẫy</span>
+        </button>
+
+        <div class="appearance-wrap">
+          <button type="button" class="glass-btn" id="appearanceBtn" aria-expanded="false" aria-controls="appearancePopover" aria-label="Tùy chỉnh hình nền và độ mờ kính">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span class="hide-sm">Nền</span>
+          </button>
+          <div class="glass-popover" id="appearancePopover" hidden>
+            <div class="pop-title">ColorOS 17 Glassmorphism</div>
+            <div class="pop-section">
+              <div class="pop-label">Hình nền lộ sáng phía sau</div>
+              <div class="wp-grid">
+                <button type="button" class="wp-swatch active" data-wp="aqua">
+                  <span class="sw-dot sw-aqua"></span>Aqua Silk
+                </button>
+                <button type="button" class="wp-swatch" data-wp="emerald">
+                  <span class="sw-dot sw-emerald"></span>Emerald Prism
+                </button>
+                <button type="button" class="wp-swatch" data-wp="sunset">
+                  <span class="sw-dot sw-sunset"></span>Coral Horizon
+                </button>
+                <button type="button" class="wp-swatch" data-wp="ocean">
+                  <span class="sw-dot sw-ocean"></span>Glacier Depth
+                </button>
+              </div>
+            </div>
+            <div class="pop-section">
+              <div class="pop-label-row">
+                <span class="pop-label">Độ mờ kính (Blur)</span>
+                <span class="mono-val" id="blurValueLabel">8px</span>
+              </div>
+              <input type="range" id="blurSlider" min="4" max="16" step="1" value="8" aria-label="Điều chỉnh độ mờ kính">
+            </div>
+            <div class="pop-section pop-row-between">
+              <span class="pop-label">Chuyển động nền nhẹ</span>
+              <label class="switch-inline">
+                <input type="checkbox" id="motionToggle" checked>
+                <span>Bật</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="glass-btn" id="themeToggleBtn" aria-label="Chuyển đổi giao diện Sáng / Tối">
+          <svg class="ic" id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <span id="themeToggleLabel">Nền tối</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main id="appMain" class="app-main">
+
+      <!-- ==================== VIEW 1: PRACTICE MODE ==================== -->
+      <section id="view-practice" class="mode-view active" aria-label="Chế độ luyện tập">
+        <!-- Live Stats & Progress Summary -->
+        <div class="glass-panel stats-card">
+          <div class="stats-top">
+            <div class="stats-grid">
+              <div class="stat-box">
+                <span class="stat-label">Đã làm</span>
+                <span class="stat-val"><strong id="statAnswered">0</strong><span class="stat-sub" id="statTotal">/245</span></span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Trả lời đúng</span>
+                <span class="stat-val val-correct" id="statCorrect">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Trả lời sai</span>
+                <span class="stat-val val-wrong" id="statWrong">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Đánh dấu / Bẫy</span>
+                <span class="stat-val val-flag" id="statFlagged">0</span>
+              </div>
+            </div>
+            <div class="stats-actions">
+              <button type="button" class="glass-btn btn-danger-soft" id="resetProgressBtn">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                Làm lại từ đầu
+              </button>
+              <button type="button" class="glass-btn" id="shuffleQuestionsBtn">
+                <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                Trộn thứ tự câu
+              </button>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span>Tiến độ hoàn thành ngân hàng CO1005 (7 chủ đề HK261)</span>
+              <span class="mono-val" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressBarFill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="glass-panel filter-bar">
+          <div class="filter-group">
+            <label for="catFilter" class="filter-label">Chủ đề:</label>
+            <select id="catFilter" class="glass-select" aria-label="Lọc theo chủ đề"></select>
+          </div>
+          <div class="filter-group">
+            <select id="statusFilter" class="glass-select" aria-label="Lọc theo trạng thái và thẻ">
+              <option value="all">Tất cả câu hỏi</option>
+              <option value="unanswered">Chưa làm</option>
+              <option value="wrong">Câu làm sai</option>
+              <option value="correct">Câu làm đúng</option>
+              <option value="flagged">Đã đánh dấu xem lại</option>
+              <option value="revision">20 câu Slide Revision HK261</option>
+              <option value="trap">Chỉ câu Bẫy / Boss (Dễ mất điểm)</option>
+              <option value="trapS">Chỉ Bẫy S-Tier (Chết người)</option>
+              <option value="code">Chỉ câu Đọc Code / Trace / SQL / ASM</option>
+              <option value="applyAnalyze">Chỉ Vận dụng &amp; Phân tích (53% đề thi)</option>
+              <option value="svg">Chỉ câu có Sơ đồ trực quan SVG</option>
+            </select>
+          </div>
+          <label class="instant-toggle">
+            <input type="checkbox" id="instantGradeCheck" checked>
+            <span>Chấm đáp án ngay</span>
+          </label>
+        </div>
+
+        <!-- 2-Column Workspace: Question Card + Navigator Grid -->
+        <div class="practice-layout">
+          <article class="glass-panel question-card" id="practiceQuestionCard"></article>
+
+          <aside class="glass-panel navigator-card" aria-label="Bảng danh sách câu hỏi">
+            <div class="nav-header">
+              <h2 class="nav-title">Bảng danh sách câu hỏi</h2>
+              <span class="nav-count" id="navCountLabel">210 câu</span>
+            </div>
+            <div class="nav-legend">
+              <span class="leg-item"><i class="dot dot-correct"></i>Đúng</span>
+              <span class="leg-item"><i class="dot dot-wrong"></i>Sai</span>
+              <span class="leg-item"><i class="dot dot-idle"></i>Chưa làm</span>
+              <span class="leg-item"><i class="dot dot-flag"></i>Đánh dấu</span>
+            </div>
+            <div class="nav-grid" id="practiceNavGrid"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: TRAP ARENA (SĂN BẪY CHUYÊN SÂU) ==================== -->
+      <section id="view-traps" class="mode-view" hidden aria-label="Đấu trường Săn Bẫy CO1005">
+        <div class="glass-panel trap-hero-card">
+          <div class="trap-hero-top">
+            <div>
+              <span class="pill pill-trap">Trọng tâm 10 điểm • Phá giải 48 Bẫy kinh điển CO1005</span>
+              <h1 class="gen-title">Đấu Trường Săn Bẫy (Trap Mastery Hub)</h1>
+              <p class="muted-text">Tập trung mổ xẻ toàn bộ lỗi sai chí mạng trên cả 7 chủ đề: từ <code>switch</code> fall-through, short-circuit, <code>static</code>, Toy Machine PC sau <code>JUMP</code>, <code>NULL</code> trong SQL, dấu sai số <code>e = y − ŷ</code>, Prompt Injection cho đến <code>delay()</code> không dừng motor của YOLO UNO.</p>
+            </div>
+            <div class="trap-hero-actions">
+              <button type="button" class="glass-btn btn-primary" id="launchAllTrapsPracticeBtn">
+                Luyện ngay tất cả câu Bẫy →
+              </button>
+              <button type="button" class="glass-btn btn-warning-soft" id="launchTrapMutatorBtn">
+                Chơi Biến Thể Phá Bẫy (∞)
+              </button>
+            </div>
+          </div>
+
+          <div class="trap-radar-grid" id="trapRadarGrid"></div>
+
+          <div class="trap-filter-row">
+            <div class="gen-pills" id="trapCatPills"></div>
+            <select id="trapTierFilter" class="glass-select" aria-label="Lọc mức độ nguy hiểm">
+              <option value="all">Mọi cấp độ bẫy</option>
+              <option value="S">Chỉ S-Tier (Cực hiểm — Rất hay gài)</option>
+              <option value="A">Chỉ A-Tier (Hay nhầm khi vội)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="trap-arena-grid" id="trapArenaGrid"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: MOCK EXAM MODE ==================== -->
+      <section id="view-exam" class="mode-view" hidden aria-label="Chế độ thi thử bấm giờ">
+        <div id="examSetupView" class="glass-panel exam-setup-card">
+          <div class="exam-hero">
+            <span class="pill pill-accent">Mô phỏng phòng thi CO1005 · HK261 HCMUT</span>
+            <h1>Thi Thử Cuối Kỳ — Introduction to Computing</h1>
+            <p class="muted-text">Chọn cấu trúc đề thi hoặc nhập trực tiếp <strong>Ma trận đề tùy chỉnh</strong> bên dưới. Trong phòng thi, ngăn kéo <strong>Cẩm nang Bẫy</strong> sẽ tự động khóa để rèn phản xạ thực chiến!</p>
+          </div>
+
+          <div class="preset-grid" id="examPresetGrid">
+            <button type="button" class="preset-card active" data-preset="matrix45">
+              <div class="preset-badge">Chuẩn 100% Ma Trận Chính Thức HK261</div>
+              <div class="preset-title">Đề Cuối Kỳ Chính Thức (45 câu)</div>
+              <div class="preset-meta">45 câu • 60 phút • Khớp từng ô 7×4: C++(8), Hàm(7), Von Neumann(7), SQL(6), AI(6), LLM/Sec(6), YOLO(5) · Ghi nhớ 8 / Thông hiểu 13 / Vận dụng 15 / Phân tích 9</div>
+            </button>
+            <button type="button" class="preset-card" data-preset="revision20">
+              <div class="preset-badge">Slide Ôn Tập Thầy Bách HK261</div>
+              <div class="preset-title">Bộ 20 Câu Revision Chính Thức</div>
+              <div class="preset-meta">20 câu • 30 phút • Đủ 20/20 câu gốc từ file Final Exam Review (65 slide) kèm giải thích mở rộng</div>
+            </button>
+            <button type="button" class="preset-card" data-preset="traps30">
+              <div class="preset-badge">Cày 10 điểm • Chống sập bẫy</div>
+              <div class="preset-title">Đề Săn Bẫy Boss (30 câu)</div>
+              <div class="preset-meta">30 câu • 45 phút • 100% câu gài bẫy S-Tier &amp; A-Tier trên cả 7 chủ đề</div>
+            </button>
+            <button type="button" class="preset-card" data-preset="custom">
+              <div class="preset-badge">Khớp mọi Ma trận đề</div>
+              <div class="preset-title">Ma Trận Đề Tùy Chỉnh (Custom)</div>
+              <div class="preset-meta">Tự chọn số câu từng chủ đề (1–7) và thời gian làm bài theo đúng ma trận lớp bạn</div>
+            </button>
+          </div>
+
+          <!-- Custom Exam Matrix Configurator -->
+          <div class="custom-matrix-box" id="customMatrixBox" hidden>
+            <div class="matrix-head">
+              <strong>Thiết lập Ma trận đề theo 7 chủ đề</strong>
+              <span class="mono-val" id="customMatrixTotal">Tổng: 40 câu • 60 phút</span>
+            </div>
+            <div class="matrix-grid" id="customMatrixInputs"></div>
+            <div class="matrix-time-row">
+              <label for="customExamMinutes" class="filter-label">Thời gian thi (phút):</label>
+              <input type="number" id="customExamMinutes" class="glass-input matrix-num" min="10" max="180" value="60">
+              <label class="instant-toggle" style="margin-left: 12px;">
+                <input type="checkbox" id="customOnlyTraps">
+                <span>Ưu tiên bốc câu Bẫy trước</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="exam-options-row">
+            <label class="instant-toggle">
+              <input type="checkbox" id="examShuffleOpts" checked>
+              <span>Trộn thứ tự đáp án A–D (tự đồng bộ lời giải)</span>
+            </label>
+            <span class="pass-note">Mức đạt: ≥ 5.0 / 10 • Mục tiêu của bạn: <strong>10.0 / 10</strong></span>
+          </div>
+
+          <div class="exam-start-wrap">
+            <button type="button" class="glass-btn btn-primary btn-lg" id="startExamBtn">
+              Bắt đầu làm bài thi →
+            </button>
+          </div>
+        </div>
+
+        <div id="examActiveView" hidden>
+          <div class="glass-panel exam-top-bar">
+            <div class="exam-bar-left">
+              <span class="exam-title-chip" id="examActiveTitle">Đề thi thử</span>
+              <span class="exam-timer" id="examTimerDisplay">60:00</span>
+              <span class="exam-answered-count" id="examAnsweredDisplay">Đã chọn: 0/40 câu</span>
+            </div>
+            <div class="exam-bar-right">
+              <button type="button" class="glass-btn btn-primary" id="submitExamBtn">Nộp bài &amp; Chấm điểm</button>
+              <button type="button" class="glass-btn btn-danger-soft" id="cancelExamBtn">Huỷ đề</button>
+            </div>
+          </div>
+          <div class="exam-sheet" id="examSheetContainer"></div>
+        </div>
+
+        <div id="examResultsView" hidden></div>
+      </section>
+
+      <!-- ==================== VIEW 4: UNLIMITED STRUCTURAL & AI GENERATOR ==================== -->
+      <section id="view-generator" class="mode-view" hidden aria-label="Bộ sinh câu hỏi vô hạn và AI">
+        <div class="glass-panel gen-header-card">
+          <div class="gen-top">
+            <div>
+              <span class="pill pill-accent">Biến đổi cấu trúc thật • Không chỉ đổi số/chữ • Hỗ trợ Offline + AI</span>
+              <h1 class="gen-title">Sinh Đề Vô Hạn (∞) — Thuật Toán &amp; AI</h1>
+              <p class="muted-text">Tự tổng hợp &amp; chạy mô phỏng thật cấu trúc code C++, Toy Machine, SQL Engine có <code>NULL</code>, mô hình AI, Bảo mật và YOLO UNO — hoặc kết nối <strong>AI API</strong> để sáng tạo tình huống hoàn toàn mới / đột biến câu hỏi có sẵn.</p>
+            </div>
+            <div class="gen-streak-box">
+              <div class="gen-metric">
+                <span class="stat-label">Chuỗi đúng</span>
+                <span class="stat-val val-flag" id="genStreak">0</span>
+              </div>
+              <div class="gen-metric">
+                <span class="stat-label">Đúng / Tổng</span>
+                <span class="stat-val val-correct" id="genScore">0/0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine Switcher: Offline Structural vs AI Online -->
+          <div class="engine-switch-bar" role="tablist" aria-label="Chọn bộ máy sinh đề">
+            <button type="button" class="engine-tab active" data-engine="algo">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              Thuật toán Biến thể Cấu trúc (13 Bộ sinh • 100% Offline)
+            </button>
+            <button type="button" class="engine-tab" data-engine="ai">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+              AI Tạo Câu Hỏi Mới / Đột Biến Đề (Gemini / OpenAI / Groq)
+            </button>
+          </div>
+
+          <!-- Offline Algo Sub-panel -->
+          <div id="genAlgoControls">
+            <div class="gen-pills" id="genTypePills"></div>
+          </div>
+
+          <!-- Online AI Sub-panel -->
+          <div id="genAiControls" hidden>
+            <div class="ai-config-grid">
+              <div class="ai-field">
+                <label class="filter-label" for="aiProviderSelect">Nhà cung cấp AI:</label>
+                <select id="aiProviderSelect" class="glass-select">
+                  <option value="gemini">Google Gemini (gemini-2.5-flash — Khuyên dùng)</option>
+                  <option value="openai">OpenAI (gpt-4o-mini)</option>
+                  <option value="groq">Groq (llama-3.3-70b-versatile)</option>
+                  <option value="openrouter">OpenRouter (Custom Model)</option>
+                </select>
+              </div>
+              <div class="ai-field">
+                <label class="filter-label" for="aiModelInput">Model:</label>
+                <input type="text" id="aiModelInput" class="glass-input" value="gemini-2.5-flash" placeholder="Tên model...">
+              </div>
+              <div class="ai-field ai-field-wide">
+                <label class="filter-label" for="aiApiKeyInput">API Key (chỉ lưu cục bộ trong <code>localStorage</code> máy bạn):</label>
+                <input type="password" id="aiApiKeyInput" class="glass-input" placeholder="Dán API Key của bạn vào đây...">
+              </div>
+            </div>
+
+            <div class="ai-mode-grid">
+              <div class="ai-field">
+                <label class="filter-label" for="aiTopicSelect">Chủ đề muốn sinh:</label>
+                <select id="aiTopicSelect" class="glass-select"></select>
+              </div>
+              <div class="ai-field">
+                <label class="filter-label" for="aiStyleSelect">Kiểu sáng tạo câu hỏi:</label>
+                <select id="aiStyleSelect" class="glass-select">
+                  <option value="brand_new">Tạo câu tình huống / phân tích code hoàn toàn mới</option>
+                  <option value="mutate_existing">Đột biến câu có sẵn (đổi cấu trúc/bẫy, KHÔNG chỉ đổi số)</option>
+                  <option value="trap_boss">Tạo câu Bẫy S-Tier gài sâu lỗi thí sinh hay mắc</option>
+                  <option value="from_wrong">Tạo câu luyện lại nhắm đúng các câu mình vừa làm sai</option>
+                </select>
+              </div>
+              <div class="ai-field">
+                <label class="filter-label" for="aiFocusInput">Yêu cầu thêm (tuỳ chọn):</label>
+                <input type="text" id="aiFocusInput" class="glass-input" placeholder="VD: gài bẫy static + recursion, hoặc SQL HAVING + NULL...">
+              </div>
+            </div>
+
+            <div class="ai-actions-row">
+              <button type="button" class="glass-btn btn-primary" id="aiGenerateBtn">
+                ✨ Sinh câu hỏi mới bằng AI
+              </button>
+              <button type="button" class="glass-btn" id="aiSaveKeyBtn">Lưu cấu hình Key</button>
+              <button type="button" class="glass-btn btn-danger-soft" id="aiClearKeyBtn">Xoá Key</button>
+              <span class="ai-status-msg" id="aiStatusMsg">Sẵn sàng — Nhập API key để sinh vô hạn câu hỏi mới hoàn toàn bằng AI.</span>
+            </div>
+            <div class="ai-history-bar" id="aiHistoryBar" hidden></div>
+          </div>
+        </div>
+
+        <article class="glass-panel question-card gen-card" id="genQuestionCard"></article>
+      </section>
+
+      <!-- ==================== VIEW 5: BROWSE & QUICK REVIEW MODE ==================== -->
+      <section id="view-browse" class="mode-view" hidden aria-label="Tra cứu và ôn nhanh">
+        <div class="glass-panel filter-bar browse-bar">
+          <div class="search-box-wrap">
+            <svg class="ic search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="browseSearchInput" class="glass-input" placeholder="Tìm theo từ khóa (switch, static, MAR, HAVING, hallucination, analogRead, bẫy...)">
+          </div>
+          <select id="browseCatFilter" class="glass-select" aria-label="Lọc chủ đề tra cứu"></select>
+          <select id="browseTagFilter" class="glass-select" aria-label="Lọc thẻ tra cứu">
+            <option value="all">Tất cả loại câu</option>
+            <option value="revision">20 câu Slide Revision HK261</option>
+            <option value="trap">Câu Bẫy / Boss</option>
+            <option value="trapS">Chỉ Bẫy S-Tier</option>
+            <option value="code">Có đoạn Code / SQL / ASM</option>
+            <option value="svg">Có sơ đồ SVG</option>
+          </select>
+          <label class="instant-toggle">
+            <input type="checkbox" id="browseShowAnswers" checked>
+            <span>Hiện sẵn đáp án đúng</span>
+          </label>
+        </div>
+        <div class="browse-meta-line" id="browseCountMeta">Hiển thị 210 câu hỏi</div>
+        <div class="browse-list" id="browseListContainer"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-panel app-footer" role="contentinfo">
+      <span><strong>CO1005 — Ôn Tập Nhập Môn Điện Toán (Introduction to Computing)</strong> • 245 câu (chuẩn Ma trận 45 câu HK261 + 20 câu Slide Revision + 35 câu Hard Boss) + 48 Bẫy + 13 Bộ sinh biến thể cấu trúc &amp; AI</span>
+      <span>ColorOS 17 Glassmorphism • <a href="https://lexuanbach.github.io/1005/index.html" target="_blank" rel="noopener" class="footer-link">Web môn học CO1005</a></span>
+    </footer>
+  </div>
+
+  <!-- Slide-Over Reference Drawer: 48 Traps + API & Syntax + Formulas & Checklist -->
+  <div class="drawer-backdrop" id="guideBackdrop" hidden></div>
+  <aside class="glass-drawer" id="guideDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2 id="drawerTitle">Cẩm Nang 10đ: 48 Bẫy &amp; API CO1005</h2>
+        <p class="drawer-sub">Tổng hợp bẫy kinh điển, cú pháp C++17/SQL/ASM/YOLO UNO và Checklist trước giờ thi</p>
+      </div>
+      <button type="button" class="glass-btn icon-only" id="closeGuideBtn" aria-label="Đóng ngăn kéo tra cứu">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab active" data-dtab="traps">48 Bẫy S/A-Tier</button>
+      <button type="button" class="drawer-tab" data-dtab="apis">Cú pháp &amp; API</button>
+      <button type="button" class="drawer-tab" data-dtab="formulas">Công thức &amp; Checklist</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" hidden>
+    <div class="glass-panel modal-box">
+      <h3 id="modalTitle">Xác nhận</h3>
+      <p id="modalMessage" class="muted-text"></p>
+      <div class="modal-actions">
+        <button type="button" class="glass-btn" id="modalCancelBtn">Huỷ bỏ</button>
+        <button type="button" class="glass-btn btn-primary" id="modalConfirmBtn">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <!-- Classic Deferred Scripts (Works on BOTH file:// and http:// with zero build step!) -->
+  <script src="js/svg-diagrams.js"></script>
+  <script src="js/data-trap-guide.js"></script>
+  <script src="js/data-part1.js"></script>
+  <script src="js/data-part2.js"></script>
+  <script src="js/data-part3.js"></script>
+  <script src="js/data-part4.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/ai-generator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

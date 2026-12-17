@@ -1,0 +1,9 @@
+{
+  "name": "co1005-intro-computing-prep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CO1005 Introduction to Computing (HCMUT HK261) Exam Prep SPA — 210+ verified questions, 48 deep traps, structural procedural mutator, and optional AI question generator.",
+  "scripts": {
+    "validate": "node scripts/validate_bank.mjs"
+  }
+}
