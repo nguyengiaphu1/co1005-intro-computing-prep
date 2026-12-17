@@ -62,9 +62,16 @@
     genCurrent: null,
     genChosen: null,
     genStreak: 0,
+    genBestStreak: 0,
     genRight: 0,
     genTotal: 0,
     aiLoading: false,
+    // Persistent History
+    examHistory: [],    // [{ id, ts, title, right, total, scale10, passed, spentSec, catStats, bloomStats, questions, answers }]
+    genHistory: [],     // [{ id, ts, chosen, isOk, q }]
+    practiceLog: [],    // [{ ts, qId, chosen, isOk }]
+    historyTab: 'exams',
+    historyOnlyWrong: false,
     // Browse
     browseQuery: '',
     browseCat: 'all',
@@ -95,6 +102,13 @@
       if (Array.isArray(saved.order) && saved.order.length === ALL_QUESTIONS.length) {
         state.order = saved.order;
       }
+      if (typeof saved.genStreak === 'number') state.genStreak = saved.genStreak;
+      if (typeof saved.genBestStreak === 'number') state.genBestStreak = saved.genBestStreak;
+      if (typeof saved.genRight === 'number') state.genRight = saved.genRight;
+      if (typeof saved.genTotal === 'number') state.genTotal = saved.genTotal;
+      if (Array.isArray(saved.examHistory)) state.examHistory = saved.examHistory;
+      if (Array.isArray(saved.genHistory)) state.genHistory = saved.genHistory;
+      if (Array.isArray(saved.practiceLog)) state.practiceLog = saved.practiceLog;
     } catch (_) {}
   }
 
@@ -109,9 +123,39 @@
         revealed: state.revealed,
         flagged: state.flagged,
         instantGrade: state.instantGrade,
-        order: state.order
+        order: state.order,
+        genStreak: state.genStreak,
+        genBestStreak: state.genBestStreak,
+        genRight: state.genRight,
+        genTotal: state.genTotal,
+        examHistory: state.examHistory.slice(0, 25),
+        genHistory: state.genHistory.slice(0, 60),
+        practiceLog: state.practiceLog.slice(0, 100)
       }));
     } catch (_) {}
+    updateHistoryBadges();
+  }
+
+  function formatDateTime(ts) {
+    try {
+      return new Date(ts).toLocaleString('vi-VN', {
+        hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
+      });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function updateHistoryBadges() {
+    const totalCount = state.examHistory.length + state.genHistory.length + state.practiceLog.length;
+    const elTab = document.getElementById('tabHistoryCount');
+    if (elTab) elTab.textContent = String(totalCount);
+    const elEx = document.getElementById('histExamBadge');
+    if (elEx) elEx.textContent = String(state.examHistory.length);
+    const elGen = document.getElementById('histGenBadge');
+    if (elGen) elGen.textContent = String(state.genHistory.length);
+    const elAct = document.getElementById('histActBadge');
+    if (elAct) elAct.textContent = String(state.practiceLog.length);
   }
 
   // ==================== HELPERS & SYNTAX HIGHLIGHTER ====================
@@ -269,6 +313,7 @@
 
   function actuallySwitchMode(newMode) {
     state.mode = newMode;
+    try { history.replaceState(null, '', '#' + newMode); } catch (_) {}
     document.querySelectorAll('.mode-tab').forEach((tab) => {
       const active = tab.dataset.mode === newMode;
       tab.classList.toggle('active', active);
@@ -284,7 +329,8 @@
     else if (newMode === 'generator') {
       if (!state.genCurrent && state.genEngine === 'algo') nextGeneratedQuestion();
       else renderGeneratorCard();
-    } else if (newMode === 'browse') renderBrowse();
+    } else if (newMode === 'history') renderHistory();
+    else if (newMode === 'browse') renderBrowse();
   }
 
   function updateGuideLock() {
@@ -537,8 +583,18 @@
 
   function handlePracticeChoice(qId, optIdx) {
     if (state.revealed[qId]) return;
+    const q = getQById(qId);
     state.answers[qId] = optIdx;
     if (state.instantGrade) state.revealed[qId] = true;
+    if (q) {
+      state.practiceLog.unshift({
+        ts: Date.now(),
+        qId: q.id,
+        chosen: optIdx,
+        isOk: optIdx === q.answer
+      });
+      if (state.practiceLog.length > 100) state.practiceLog.length = 100;
+    }
     saveState();
     renderPractice();
   }
@@ -855,6 +911,27 @@
     const passed = Number(scale10) >= 5.0;
     const spentSec = state.examTotalSec - Math.max(0, state.examTimerSec);
 
+    if (!state._reviewingHistory) {
+      state.examHistory.unshift({
+        id: 'ex_' + Date.now(),
+        ts: Date.now(),
+        title: state.examTitle,
+        right,
+        total: qs.length,
+        pct,
+        scale10,
+        passed,
+        spentSec,
+        catStats,
+        bloomStats,
+        questions: qs,
+        answers: Object.assign({}, state.examAnswers)
+      });
+      if (state.examHistory.length > 25) state.examHistory.length = 25;
+      saveState();
+    }
+    state._reviewingHistory = false;
+
     const catBreakdownHtml = CATEGORIES.filter((c) => catStats[c.id]).map((c) => {
       const st = catStats[c.id];
       const p = Math.round((st.right / st.total) * 100);
@@ -1029,6 +1106,8 @@
     const q = state.genCurrent;
     const card = document.getElementById('genQuestionCard');
     document.getElementById('genStreak').textContent = String(state.genStreak);
+    const bestEl = document.getElementById('genBestStreak');
+    if (bestEl) bestEl.textContent = String(state.genBestStreak);
     document.getElementById('genScore').textContent = `${state.genRight}/${state.genTotal}`;
 
     if (!q) {
@@ -1106,8 +1185,23 @@
         const idx = Number(btn.dataset.gopt);
         state.genChosen = idx;
         state.genTotal++;
-        if (idx === q.answer) { state.genRight++; state.genStreak++; }
-        else { state.genStreak = 0; }
+        const isOk = idx === q.answer;
+        if (isOk) {
+          state.genRight++;
+          state.genStreak++;
+          if (state.genStreak > state.genBestStreak) state.genBestStreak = state.genStreak;
+        } else {
+          state.genStreak = 0;
+        }
+        state.genHistory.unshift({
+          id: 'gh_' + Date.now(),
+          ts: Date.now(),
+          chosen: idx,
+          isOk,
+          q: JSON.parse(JSON.stringify(q))
+        });
+        if (state.genHistory.length > 60) state.genHistory.length = 60;
+        saveState();
         renderGeneratorCard();
       });
     });
@@ -1169,6 +1263,314 @@
       btn.disabled = false;
       btn.textContent = '✨ Sinh câu hỏi mới bằng AI';
     }
+  }
+
+  // ==================== HISTORY & ANALYTICS MODE ====================
+  function openHistoricalExamReview(rec) {
+    state.examTitle = rec.title + ' (Xem lại lịch sử)';
+    state.examQuestions = rec.questions || [];
+    state.examAnswers = rec.answers || {};
+    state.examTotalSec = rec.spentSec || 0;
+    state.examTimerSec = 0;
+    state.examActive = true;
+    state.examSubmitted = true;
+    state._reviewingHistory = true;
+    actuallySwitchMode('exam');
+    document.getElementById('examSetupView').hidden = true;
+    finishExam();
+  }
+
+  function renderHistory() {
+    updateHistoryBadges();
+    document.querySelectorAll('.history-subtabs .engine-tab').forEach((t) => {
+      t.classList.toggle('active', t.dataset.htab === state.historyTab);
+    });
+
+    const bestExam = state.examHistory.length
+      ? Math.max(...state.examHistory.map((r) => Number(r.scale10) || 0)).toFixed(2)
+      : '—';
+    const avgExam = state.examHistory.length
+      ? (state.examHistory.reduce((s, r) => s + (Number(r.scale10) || 0), 0) / state.examHistory.length).toFixed(2)
+      : '—';
+    const pracDone = Object.keys(state.answers).length;
+    const pracRight = ALL_QUESTIONS.filter((q) => state.answers[q.id] === q.answer).length;
+    const pracAcc = pracDone ? Math.round((pracRight / pracDone) * 100) + '%' : '—';
+
+    document.getElementById('historySummaryGrid').innerHTML = `
+      <div class="stat-box">
+        <span class="stat-label">Số đề thi thử đã nộp</span>
+        <span class="stat-val" style="color:var(--accent)">${state.examHistory.length}</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Điểm thi cao nhất / TB</span>
+        <span class="stat-val val-correct">${bestExam}<span class="stat-sub"> / ${avgExam}</span></span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Vô hạn ∞ &amp; AI (Kỷ lục chuỗi)</span>
+        <span class="stat-val val-flag">${state.genRight}/${state.genTotal}<span class="stat-sub"> (Max ${state.genBestStreak})</span></span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Độ chính xác Luyện tập</span>
+        <span class="stat-val">${pracAcc}<span class="stat-sub"> (${pracDone}/${ALL_QUESTIONS.length})</span></span>
+      </div>
+    `;
+
+    const host = document.getElementById('historyContentHost');
+
+    if (state.historyTab === 'exams') {
+      if (!state.examHistory.length) {
+        host.innerHTML = `
+          <div class="glass-panel empty-state">
+            <h3>Chưa có bài thi thử nào được lưu</h3>
+            <p class="muted-text">Hãy vào tab <strong>Thi thử</strong> làm 1 đề (Ma trận 45 câu, Bộ 20 câu Revision hoặc Đề Săn Bẫy) và bấm Nộp bài — kết quả sẽ tự động lưu trọn đời tại đây!</p>
+            <button type="button" class="glass-btn btn-primary" id="goStartFirstExamBtn">Vào phòng thi thử ngay →</button>
+          </div>
+        `;
+        document.getElementById('goStartFirstExamBtn').onclick = () => switchMode('exam');
+        return;
+      }
+
+      host.innerHTML = `
+        <div class="glass-panel hist-filter-bar">
+          <span class="filter-label">Đã lưu ${state.examHistory.length} bài thi gần nhất (tối đa 25 bài)</span>
+          <button type="button" class="glass-btn btn-danger-soft" style="min-height:34px;padding:4px 12px;font-size:12px;" id="clearExamHistoryBtn">Xoá toàn bộ lịch sử thi</button>
+        </div>
+        ${state.examHistory.map((rec, idx) => {
+          const wrongCount = rec.total - rec.right;
+          const miniBars = CATEGORIES.filter((c) => rec.catStats && rec.catStats[c.id]).map((c) => {
+            const st = rec.catStats[c.id];
+            const p = Math.round((st.right / st.total) * 100);
+            return `<div class="bd-item" style="padding:7px 10px;"><div class="bd-row" style="font-size:11.5px;"><span>${esc(c.short)}</span><span>${st.right}/${st.total}</span></div><div class="progress-track" style="height:5px;"><div class="progress-fill" style="width:${p}%"></div></div></div>`;
+          }).join('');
+          return `
+            <article class="glass-panel hist-card">
+              <div class="hist-card-top">
+                <div>
+                  <div class="q-pills" style="margin-bottom:6px;">
+                    <span class="pill ${rec.passed ? 'pill-correct' : 'pill-wrong'}">${rec.passed ? 'ĐẠT' : 'CHƯA ĐẠT'}</span>
+                    <span class="pill">${esc(formatDateTime(rec.ts))}</span>
+                    <span class="pill">Thời gian: ${formatTime(rec.spentSec || 0)}</span>
+                  </div>
+                  <h3 style="margin:0;font-size:16px;font-weight:800;">${esc(rec.title)}</h3>
+                  <p class="muted-text" style="font-size:13px;margin-top:2px;">Đúng <strong>${rec.right}/${rec.total}</strong> câu (${rec.pct}%)${wrongCount ? ` • Sai/bỏ trống: <strong>${wrongCount}</strong> câu` : ' • Hoàn hảo!'}</p>
+                </div>
+                <div style="text-align:right;">
+                  <div class="hist-score-badge" style="color:${rec.passed ? 'var(--success)' : 'var(--danger)'}">${rec.scale10} / 10</div>
+                </div>
+              </div>
+              <div class="hist-mini-bars">${miniBars}</div>
+              <div class="hist-actions">
+                <button type="button" class="glass-btn btn-primary" style="min-height:34px;padding:4px 13px;font-size:12.5px;" data-review-exam="${idx}">Xem lại toàn bộ đề &amp; lời giải</button>
+                ${wrongCount > 0 ? `<button type="button" class="glass-btn btn-warning-soft" style="min-height:34px;padding:4px 13px;font-size:12.5px;" data-redo-hist-exam="${idx}">Thi lại ${wrongCount} câu sai</button>` : ''}
+                <button type="button" class="glass-btn btn-danger-soft" style="min-height:34px;padding:4px 11px;font-size:12px;margin-left:auto;" data-del-exam="${idx}">Xoá</button>
+              </div>
+            </article>
+          `;
+        }).join('')}
+      `;
+
+      document.getElementById('clearExamHistoryBtn').onclick = () => {
+        openConfirmModal('Xoá lịch sử thi thử?', 'Toàn bộ bản ghi các lần thi thử trước sẽ bị xoá.', 'Xoá tất cả', () => {
+          state.examHistory = [];
+          saveState();
+          renderHistory();
+          showToast('Đã xoá lịch sử thi thử.');
+        });
+      };
+      host.querySelectorAll('[data-review-exam]').forEach((b) => {
+        b.onclick = () => openHistoricalExamReview(state.examHistory[Number(b.dataset.reviewExam)]);
+      });
+      host.querySelectorAll('[data-redo-hist-exam]').forEach((b) => {
+        b.onclick = () => {
+          const rec = state.examHistory[Number(b.dataset.redoHistExam)];
+          const wrongQs = (rec.questions || []).filter((q, i) => rec.answers[i] !== q.answer);
+          if (!wrongQs.length) return;
+          state.examTitle = `Ôn lại ${wrongQs.length} câu sai (${rec.title})`;
+          state.examQuestions = prepareExamItems(wrongQs, true);
+          state.examAnswers = {};
+          state.examTotalSec = Math.max(10, Math.ceil(wrongQs.length * 1.5)) * 60;
+          state.examTimerSec = state.examTotalSec;
+          state.examActive = true;
+          state.examSubmitted = false;
+          actuallySwitchMode('exam');
+          updateGuideLock();
+          document.getElementById('examSetupView').hidden = true;
+          document.getElementById('examResultsView').hidden = true;
+          document.getElementById('examActiveView').hidden = false;
+          document.getElementById('examActiveTitle').textContent = state.examTitle;
+          renderExamSheet();
+          updateExamTopBar();
+          stopExamTimer();
+          state.examInterval = setInterval(() => {
+            state.examTimerSec--;
+            updateExamTopBar();
+            if (state.examTimerSec <= 0) finishExam();
+          }, 1000);
+        };
+      });
+      host.querySelectorAll('[data-del-exam]').forEach((b) => {
+        b.onclick = () => {
+          state.examHistory.splice(Number(b.dataset.delExam), 1);
+          saveState();
+          renderHistory();
+        };
+      });
+      return;
+    }
+
+    if (state.historyTab === 'generator') {
+      const list = state.historyOnlyWrong ? state.genHistory.filter((it) => !it.isOk) : state.genHistory;
+      if (!state.genHistory.length) {
+        host.innerHTML = `
+          <div class="glass-panel empty-state">
+            <h3>Chưa có lịch sử Vô hạn ∞ &amp; AI</h3>
+            <p class="muted-text">Mỗi câu biến thể cấu trúc hoặc câu do AI tạo sau khi bạn chọn đáp án sẽ tự động lưu lại đây để xem lại bất cứ lúc nào.</p>
+            <button type="button" class="glass-btn btn-primary" id="goStartGenBtn">Luyện Vô hạn ∞ ngay →</button>
+          </div>
+        `;
+        document.getElementById('goStartGenBtn').onclick = () => switchMode('generator');
+        return;
+      }
+
+      host.innerHTML = `
+        <div class="glass-panel hist-filter-bar">
+          <label class="instant-toggle" style="margin-left:0;">
+            <input type="checkbox" id="histOnlyWrongChk" ${state.historyOnlyWrong ? 'checked' : ''}>
+            <span>Chỉ hiện câu làm sai (${state.genHistory.filter((x) => !x.isOk).length})</span>
+          </label>
+          <button type="button" class="glass-btn btn-danger-soft" style="min-height:34px;padding:4px 12px;font-size:12px;" id="clearGenHistBtn">Xoá lịch sử Vô hạn</button>
+        </div>
+        ${list.length ? list.map((it) => {
+          const origIdx = state.genHistory.indexOf(it);
+          const q = it.q;
+          return `
+            <article class="glass-panel hist-card">
+              <div class="hist-card-top">
+                <div class="q-pills">
+                  <span class="pill ${it.isOk ? 'pill-correct' : 'pill-wrong'}">${it.isOk ? '✓ Đúng' : '✗ Sai'}</span>
+                  <span class="pill pill-accent">${q.isAI ? '✨ AI' : '∞ Algo'} · ${esc(q.badge || 'Variant')}</span>
+                  <span class="pill">${esc(formatDateTime(it.ts))}</span>
+                </div>
+                <button type="button" class="glass-btn btn-accent-soft" style="min-height:32px;padding:4px 12px;font-size:12px;" data-reopen-gen="${origIdx}">Mở xem lại / Làm lại →</button>
+              </div>
+              <div style="font-weight:700;font-size:14.5px;">${esc(q.stem)}</div>
+              <div class="muted-text" style="font-size:12.5px;">Bạn chọn: <strong>${LETTERS[it.chosen]} (${esc(q.options[it.chosen] || '')})</strong> • Đáp án đúng: <strong style="color:var(--success)">${LETTERS[q.answer]} (${esc(q.options[q.answer] || '')})</strong></div>
+            </article>
+          `;
+        }).join('') : '<div class="glass-panel empty-state"><h3>Tuyệt vời! Chưa có câu làm sai nào ở chế độ Vô hạn ∞.</h3></div>'}
+      `;
+
+      document.getElementById('histOnlyWrongChk').onchange = (e) => { state.historyOnlyWrong = e.target.checked; renderHistory(); };
+      document.getElementById('clearGenHistBtn').onclick = () => {
+        openConfirmModal('Xoá lịch sử Vô hạn ∞?', 'Danh sách các câu sinh động đã làm sẽ bị xoá.', 'Xoá lịch sử', () => {
+          state.genHistory = [];
+          saveState();
+          renderHistory();
+        });
+      };
+      host.querySelectorAll('[data-reopen-gen]').forEach((b) => {
+        b.onclick = () => {
+          const it = state.genHistory[Number(b.dataset.reopenGen)];
+          if (!it) return;
+          state.genEngine = it.q.isAI ? 'ai' : 'algo';
+          syncEngineTabs();
+          state.genCurrent = JSON.parse(JSON.stringify(it.q));
+          state.genChosen = it.chosen;
+          actuallySwitchMode('generator');
+          renderGeneratorCard();
+        };
+      });
+      return;
+    }
+
+    if (!state.practiceLog.length) {
+      host.innerHTML = `
+        <div class="glass-panel empty-state">
+          <h3>Chưa có nhật ký Luyện tập gần đây</h3>
+          <p class="muted-text">Mỗi khi bạn trả lời câu hỏi ở tab <strong>Luyện tập</strong>, nhật ký thời gian và trạng thái đúng/sai sẽ xuất hiện tại đây.</p>
+          <button type="button" class="glass-btn btn-primary" id="goStartPracBtn">Về trang Luyện tập →</button>
+        </div>
+      `;
+      document.getElementById('goStartPracBtn').onclick = () => switchMode('practice');
+      return;
+    }
+    const filteredLog = state.historyOnlyWrong ? state.practiceLog.filter((x) => !x.isOk) : state.practiceLog;
+    host.innerHTML = `
+      <div class="glass-panel hist-filter-bar">
+        <label class="instant-toggle" style="margin-left:0;">
+          <input type="checkbox" id="histLogWrongChk" ${state.historyOnlyWrong ? 'checked' : ''}>
+          <span>Chỉ hiện câu làm sai (${state.practiceLog.filter((x) => !x.isOk).length})</span>
+        </label>
+        <button type="button" class="glass-btn btn-danger-soft" style="min-height:34px;padding:4px 12px;font-size:12px;" id="clearLogBtn">Xoá nhật ký</button>
+      </div>
+      ${filteredLog.map((entry) => {
+        const q = getQById(entry.qId);
+        if (!q) return '';
+        const catShort = (CAT_MAP[q.cat] && CAT_MAP[q.cat].short) || ('Chủ đề ' + q.cat);
+        return `
+          <article class="glass-panel hist-card" style="padding:14px 18px;">
+            <div class="hist-card-top">
+              <div class="q-pills">
+                <span class="pill ${entry.isOk ? 'pill-correct' : 'pill-wrong'}">${entry.isOk ? '✓ Đúng' : '✗ Sai'}</span>
+                <span class="pill pill-num">#${q.id}</span>
+                <span class="pill pill-accent">${esc(catShort)}</span>
+                <span class="pill">${esc(formatDateTime(entry.ts))}</span>
+              </div>
+              <button type="button" class="glass-btn" style="min-height:30px;padding:4px 11px;font-size:12px;" data-jump-q="${q.id}">Mở câu #${q.id} →</button>
+            </div>
+            <div style="font-weight:700;font-size:14px;">${esc(q.stem)}</div>
+          </article>
+        `;
+      }).join('')}
+    `;
+    document.getElementById('histLogWrongChk').onchange = (e) => { state.historyOnlyWrong = e.target.checked; renderHistory(); };
+    document.getElementById('clearLogBtn').onclick = () => { state.practiceLog = []; saveState(); renderHistory(); };
+    host.querySelectorAll('[data-jump-q]').forEach((b) => {
+      b.onclick = () => {
+        const qid = Number(b.dataset.jumpQ);
+        state.catFilter = 'all';
+        state.statusFilter = 'all';
+        state.trapIdFilter = null;
+        document.getElementById('catFilter').value = 'all';
+        document.getElementById('statusFilter').value = 'all';
+        const pos = state.order.indexOf(qid);
+        state.currentPos = pos >= 0 ? pos : 0;
+        actuallySwitchMode('practice');
+      };
+    });
+  }
+
+  function exportBackupJson() {
+    const raw = localStorage.getItem(STORAGE_KEY) || '{}';
+    const blob = new Blob([raw], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `co1005-prep-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Đã tải xuống file sao lưu tiến độ & lịch sử!');
+  }
+
+  function importBackupJson(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        if (!parsed || typeof parsed !== 'object') throw new Error('File JSON không hợp lệ.');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        loadState();
+        applyAppearance();
+        updateHistoryBadges();
+        renderHistory();
+        showToast('Đã khôi phục thành công tiến độ và lịch sử học tập!');
+      } catch (err) {
+        showToast('Không thể nhập file: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
   }
 
   // ==================== BROWSE MODE ====================
@@ -1519,6 +1921,18 @@
     };
     document.getElementById('aiGenerateBtn').onclick = triggerAiGenerate;
 
+    // History subtabs & Backup
+    document.querySelectorAll('.history-subtabs .engine-tab').forEach((t) => {
+      t.onclick = () => { state.historyTab = t.dataset.htab; renderHistory(); };
+    });
+    document.getElementById('exportBackupBtn').onclick = exportBackupJson;
+    document.getElementById('importBackupBtn').onclick = () => document.getElementById('importBackupInput').click();
+    document.getElementById('importBackupInput').onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) importBackupJson(f);
+      e.target.value = '';
+    };
+
     // Browse
     document.getElementById('browseSearchInput').oninput = (e) => { state.browseQuery = e.target.value; renderBrowse(); };
     document.getElementById('browseCatFilter').onchange = (e) => { state.browseCat = e.target.value; renderBrowse(); };
@@ -1569,9 +1983,26 @@
       } else if (state.mode === 'generator' && state.genCurrent) {
         if (['1', '2', '3', '4', 'a', 'b', 'c', 'd'].includes(key) && state.genChosen === null) {
           const idx = ['1', '2', '3', '4'].includes(key) ? Number(key) - 1 : 'abcd'.indexOf(key);
+          const q = state.genCurrent;
           state.genChosen = idx;
           state.genTotal++;
-          if (idx === state.genCurrent.answer) { state.genRight++; state.genStreak++; } else state.genStreak = 0;
+          const isOk = idx === q.answer;
+          if (isOk) {
+            state.genRight++;
+            state.genStreak++;
+            if (state.genStreak > state.genBestStreak) state.genBestStreak = state.genStreak;
+          } else {
+            state.genStreak = 0;
+          }
+          state.genHistory.unshift({
+            id: 'gh_' + Date.now(),
+            ts: Date.now(),
+            chosen: idx,
+            isOk,
+            q: JSON.parse(JSON.stringify(q))
+          });
+          if (state.genHistory.length > 60) state.genHistory.length = 60;
+          saveState();
           renderGeneratorCard();
         } else if (key === 'enter' && state.genEngine === 'algo') {
           nextGeneratedQuestion();
@@ -1588,7 +2019,13 @@
     renderGenPills();
     document.getElementById('instantGradeCheck').checked = state.instantGrade;
     wireEvents();
-    renderPractice();
+    updateHistoryBadges();
+    const initialHash = (window.location.hash || '').replace('#', '');
+    if (['practice', 'traps', 'exam', 'generator', 'history', 'browse'].includes(initialHash)) {
+      actuallySwitchMode(initialHash);
+    } else {
+      renderPractice();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

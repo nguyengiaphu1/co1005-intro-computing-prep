@@ -811,6 +811,31 @@ html[data-theme="dark"] .engine-tab.active { background: rgba(56, 189, 248, 0.30
   font-size: 13px; line-height: 1.5;
 }
 
+/* ==================== HISTORY MODE ==================== */
+.history-hero-card { padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+.history-subtabs { grid-template-columns: repeat(3, 1fr); }
+.history-list { display: flex; flex-direction: column; gap: 12px; }
+.hist-card {
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
+}
+.hist-card-top {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.hist-score-badge {
+  font-family: var(--font-mono); font-size: 24px; font-weight: 800; line-height: 1.1;
+}
+.hist-mini-bars {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+}
+.hist-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding-top: 8px; border-top: 1px dashed var(--glass-border-subtle);
+}
+.hist-filter-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px;
+}
+
 /* ==================== BROWSE MODE ==================== */
 .browse-bar { gap: 10px; }
 .search-box-wrap { position: relative; flex: 1; min-width: 240px; }
@@ -909,14 +934,15 @@ html[data-theme="dark"] .engine-tab.active { background: rgba(56, 189, 248, 0.30
 @media (max-width: 680px) {
   .app-shell { padding: 10px 12px 24px; gap: 12px; }
   .app-header { padding: 12px; }
-  .mode-tabs { width: 100%; overflow-x: auto; justify-content: flex-start; }
+  .mode-tabs { width: 100%; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; -ms-overflow-style: none; }
+  .mode-tabs::-webkit-scrollbar { display: none; }
   .mode-tab { font-size: 12px; padding: 7px 10px; }
   .hide-sm { display: none; }
   .question-card { padding: 16px; }
   .q-stem { font-size: 15.5px; }
-  .exam-opts-2x2, .engine-switch-bar, .trap-compare { grid-template-columns: 1fr; }
+  .exam-opts-2x2, .engine-switch-bar, .history-subtabs, .trap-compare { grid-template-columns: 1fr; }
   .nav-grid { grid-template-columns: repeat(7, 1fr); }
   .instant-toggle { margin-left: 0; }
-  .stats-actions { flex-direction: row; width: 100%; }
-  .stats-actions .glass-btn { flex: 1; }
+  .stats-actions { flex-direction: row; flex-wrap: wrap; width: 100%; }
+  .stats-actions .glass-btn { flex: 1 1 140px; padding: 8px 10px; font-size: 12.5px; }
 }

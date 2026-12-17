@@ -17,6 +17,9 @@ Trang web luyện thi cuối kỳ môn **Nhập Môn Điện Toán (CO1005 — I
 - **Bộ sinh câu hỏi Vô hạn (∞) & AI Generator (Hybrid 2 chế độ):**
   - **13 Bộ sinh Biến thể Cấu trúc (100% Offline):** Không chỉ đổi số/chữ — tự tổng hợp và mô phỏng thật luồng điều khiển `switch`/ngắn mạch `&&`/`||`, `static`/shadowing/aliasing `&`, đệ quy pre/post/echo, Toy Machine ASM + `JPOS`, Mini SQL Engine có `NULL` + `WHERE`/`GROUP BY`/`HAVING`, hồi quy & Gradient Descent, mật khẩu/CIA/Prompt Injection, YOLO UNO 4 mắt + SVG động, và **Đột biến đề gốc (Structural Mutator)**.
   - **AI Generator (Tuỳ chọn Online):** Hỗ trợ nhập API Key riêng (**Gemini 2.5 Flash / OpenAI / Groq / OpenRouter**, chỉ lưu cục bộ trong `localStorage`) để sáng tạo đề mới hoàn toàn, đột biến sâu câu có sẵn hoặc tạo biến thể nhắm đúng câu bạn vừa làm sai.
+- **Lịch sử học tập & Sao lưu JSON (`Lịch sử`):**
+  - Tự động lưu trọn đời qua `localStorage`: **Lịch sử Thi thử** (tối đa 25 đề gần nhất, bấm vào để xem lại toàn bộ đề/lời giải hoặc thi lại câu sai), **Lịch sử Vô hạn ∞ & AI** (60 câu gần nhất kèm kỷ lục chuỗi đúng `Best Streak`), và **Nhật ký Luyện tập** (100 lượt làm bài gần nhất).
+  - Hỗ trợ **Xuất / Nhập file sao lưu (.json)** để đồng bộ tiến độ giữa nhiều thiết bị hoặc tránh mất dữ liệu khi xóa cache trình duyệt.
 
 ## Chạy cục bộ & Kiểm thử
 - Mở trực tiếp `index.html` trên trình duyệt (hoạt động 100% offline không cần build), hoặc chạy server tĩnh:

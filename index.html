@@ -65,6 +65,9 @@
         <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="generator">
           Vô hạn ∞ &amp; AI
         </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="history">
+          Lịch sử <span class="tab-count" id="tabHistoryCount">0</span>
+        </button>
         <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="browse">
           Tra cứu
         </button>
@@ -350,6 +353,10 @@
                 <span class="stat-val val-flag" id="genStreak">0</span>
               </div>
               <div class="gen-metric">
+                <span class="stat-label">Kỷ lục</span>
+                <span class="stat-val" style="color:var(--accent)" id="genBestStreak">0</span>
+              </div>
+              <div class="gen-metric">
                 <span class="stat-label">Đúng / Tổng</span>
                 <span class="stat-val val-correct" id="genScore">0/0</span>
               </div>
@@ -430,7 +437,35 @@
         <article class="glass-panel question-card gen-card" id="genQuestionCard"></article>
       </section>
 
-      <!-- ==================== VIEW 5: BROWSE & QUICK REVIEW MODE ==================== -->
+      <!-- ==================== VIEW 5: HISTORY & ANALYTICS MODE ==================== -->
+      <section id="view-history" class="mode-view" hidden aria-label="Lịch sử làm bài và thống kê">
+        <div class="glass-panel history-hero-card">
+          <div class="gen-top">
+            <div>
+              <span class="pill pill-accent">Lưu tự động 100% cục bộ (localStorage) • Hỗ trợ sao lưu JSON</span>
+              <h1 class="gen-title">Lịch Sử Học Tập &amp; Thi Thử (History)</h1>
+              <p class="muted-text">Theo dõi toàn bộ điểm các lần <strong>Thi thử 45 câu</strong>, lịch sử câu <strong>Vô hạn ∞ &amp; AI</strong> đã làm, và nhật ký <strong>Luyện tập</strong> gần đây. Bấm vào bất kỳ đề thi nào để xem lại chi tiết hoặc thi lại câu sai!</p>
+            </div>
+            <div class="stats-actions">
+              <button type="button" class="glass-btn btn-accent-soft" id="exportBackupBtn">⬇ Xuất sao lưu (.json)</button>
+              <button type="button" class="glass-btn" id="importBackupBtn">⬆ Nhập sao lưu (.json)</button>
+              <input type="file" id="importBackupInput" accept="application/json,.json" hidden>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="historySummaryGrid"></div>
+
+          <div class="engine-switch-bar history-subtabs" role="tablist" aria-label="Phân mục lịch sử">
+            <button type="button" class="engine-tab active" data-htab="exams">Lịch sử Thi thử (<span id="histExamBadge">0</span>)</button>
+            <button type="button" class="engine-tab" data-htab="generator">Lịch sử Vô hạn ∞ &amp; AI (<span id="histGenBadge">0</span>)</button>
+            <button type="button" class="engine-tab" data-htab="activity">Nhật ký Luyện tập (<span id="histActBadge">0</span>)</button>
+          </div>
+        </div>
+
+        <div id="historyContentHost" class="history-list"></div>
+      </section>
+
+      <!-- ==================== VIEW 6: BROWSE & QUICK REVIEW MODE ==================== -->
       <section id="view-browse" class="mode-view" hidden aria-label="Tra cứu và ôn nhanh">
         <div class="glass-panel filter-bar browse-bar">
           <div class="search-box-wrap">

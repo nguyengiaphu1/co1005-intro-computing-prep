@@ -77,8 +77,52 @@ for (let i = 1; i <= allQ.length; i++) {
   if (!ids.has(i)) errors.push(`Missing ID ${i}`);
 }
 
-// Verify all 20 official Revision HK261 questions are present
+// Verify all 20 official Revision HK261 questions & exact answer keys from 65-slide Instructor PDF!
+const expectedRevisionAnswers = [
+  { id: 1, mustContain: 'Tue Wed' },
+  { id: 2, mustContain: '12' },
+  { id: 3, mustContain: '6 100C' },
+  { id: 31, mustContain: '1 12' },
+  { id: 32, mustContain: '7' },
+  { id: 33, mustContain: '15' },
+  { id: 61, mustContain: '4096' },
+  { id: 62, mustContain: 'R = 14, M[31] = 14' },
+  { id: 63, mustContain: '40' },
+  { id: 91, mustContain: 'rejected' },
+  { id: 92, mustContain: '8 and 6' },
+  { id: 93, mustContain: '(An, 3) and (Binh, 2)' },
+  { id: 121, mustContain: 'phone app labels a new photo' },
+  { id: 122, mustContain: 'Overfitting' },
+  { id: 123, mustContain: 'Reduce the learning rate' },
+  { id: 151, mustContain: 'Less common character sequences' },
+  { id: 152, mustContain: 'Integrity' },
+  { id: 153, mustContain: 'Multi-factor authentication' },
+  { id: 181, mustContain: "'R', turn right" },
+  { id: 182, mustContain: '18' }
+];
 if (revCount !== 20) errors.push(`Expected 20 official Revision HK261 questions, got ${revCount}`);
+for (const chk of expectedRevisionAnswers) {
+  const q = allQ.find((x) => x.id === chk.id);
+  if (!q || !q.isRevision) errors.push(`Revision Q#${chk.id} missing or not marked isRevision`);
+  else {
+    const ansText = q.options[q.answer];
+    if (!ansText.includes(chk.mustContain)) {
+      errors.push(`Revision Q#${chk.id} answer mismatch: got "${ansText}", expected substring "${chk.mustContain}"`);
+    }
+  }
+}
+
+// Check for stray CJK chars or placeholder corruption across all questions & traps
+const cjkRx = /[\u4E00-\u9FFF]/;
+for (const q of allQ) {
+  const blob = `${q.stem} ${q.code || ''} ${q.options.join(' ')} ${q.exp.core} ${q.exp.tip} ${q.exp.distractors || ''}`;
+  if (cjkRx.test(blob)) errors.push(`Q${q.id}: unexpected CJK character found`);
+  if (/[\u0001\u0002]/.test(blob)) errors.push(`Q${q.id}: unexpected control char found`);
+}
+for (const t of w.CS_GUIDE.traps) {
+  const blob = `${t.title} ${t.myth} ${t.truth} ${t.fix} ${t.code || ''}`;
+  if (cjkRx.test(blob)) errors.push(`Trap ${t.id}: unexpected CJK character found`);
+}
 
 // Verify official 7x4 HK261 Matrix cell coverage!
 console.log('\nChecking Official 7x4 HK261 Matrix cell coverage (need vs available):');
@@ -95,10 +139,10 @@ for (const row of w.CS_GUIDE.matrix.rows) {
   console.log(`  Topic ${row.cat} (total ${row.total}): ${parts.join(' | ')}`);
 }
 
-// Stress-test all 13 procedural structural generators (50 runs each = 650 problems!)
+// Stress-test all 13 procedural structural generators (100 runs each = 1300 problems!)
 let genRuns = 0;
 for (const gtype of w.CS_GENERATOR.types) {
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 100; i++) {
     const gq = w.CS_GENERATOR.generate(gtype.id);
     genRuns++;
     if (!gq || !gq.stem || gq.stem.includes('undefined') || gq.stem.includes('NaN')) {
@@ -112,6 +156,9 @@ for (const gtype of w.CS_GENERATOR.types) {
     }
     if (gq.code && (gq.code.includes('undefined') || gq.code.includes('NaN'))) {
       errors.push(`Generator ${gtype.id} bad code: ${gq.code}`);
+    }
+    if (cjkRx.test(`${gq.stem} ${gq.exp?.core || ''} ${gq.exp?.tip || ''}`)) {
+      errors.push(`Generator ${gtype.id}: unexpected CJK character`);
     }
     if (gq.diagram) {
       const svg = w.CS_SVG.get(gq.diagram);
