@@ -287,6 +287,110 @@
     `);
   }
 
+  function renderHk221Q10Flowchart() {
+    return svgWrap(480, 250, `
+      <defs>
+        <marker id="arr10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+        </marker>
+      </defs>
+      <line x1="240" y1="8" x2="240" y2="26" stroke="#334155" stroke-width="1.8" marker-end="url(#arr10)"/>
+      <rect x="115" y="28" width="250" height="44" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+      <text x="240" y="47" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">Declare integer variable a</text>
+      <text x="240" y="63" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" fill="#334155">Read value of a from user input</text>
+
+      <line x1="240" y1="72" x2="240" y2="92" stroke="#334155" stroke-width="1.8" marker-end="url(#arr10)"/>
+      <polygon points="240,94 316,120 240,146 164,120" fill="rgba(245,158,11,0.16)" stroke="#d97706" stroke-width="2"/>
+      <text x="240" y="124" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11.5" font-weight="800" fill="#92400e">Is a even?</text>
+
+      <!-- True branch (left) -->
+      <polyline points="164,120 106,120 106,154" fill="none" stroke="#059669" stroke-width="1.8" marker-end="url(#arr10)"/>
+      <text x="135" y="113" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="800" fill="#059669">True</text>
+      <rect x="16" y="156" width="180" height="46" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+      <text x="106" y="175" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="700" fill="#0f172a">1. Increment a by 1</text>
+      <text x="106" y="192" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" fill="#334155">2. Print value of a</text>
+
+      <!-- False branch (right) -->
+      <polyline points="316,120 374,120 374,154" fill="none" stroke="#e11d48" stroke-width="1.8" marker-end="url(#arr10)"/>
+      <text x="345" y="113" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="800" fill="#e11d48">False</text>
+      <rect x="284" y="156" width="180" height="46" rx="8" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+      <text x="374" y="175" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="700" fill="#0f172a">1. Print value of a</text>
+      <text x="374" y="192" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" fill="#334155">2. Increment a by 1</text>
+
+      <!-- Merge -->
+      <polyline points="106,202 106,226 232,226" fill="none" stroke="#334155" stroke-width="1.8"/>
+      <polyline points="374,202 374,226 248,226" fill="none" stroke="#334155" stroke-width="1.8"/>
+      <circle cx="240" cy="226" r="7" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+      <line x1="240" y1="233" x2="240" y2="248" stroke="#334155" stroke-width="1.8"/>
+    `);
+  }
+
+  function renderHk221Q39Flowchart() {
+    return svgWrap(360, 316, `
+      <defs>
+        <marker id="arr39" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L9,5 L0,9 z" fill="#334155"/>
+        </marker>
+      </defs>
+      <!-- Start -->
+      <ellipse cx="176" cy="22" rx="46" ry="16" fill="rgba(2,132,199,0.12)" stroke="#0284c7" stroke-width="2"/>
+      <text x="176" y="26" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="800" fill="#0369a1">Start</text>
+
+      <!-- Edge 1 -->
+      <line x1="176" y1="38" x2="176" y2="66" stroke="#334155" stroke-width="1.8" marker-end="url(#arr39)"/>
+      <circle cx="176" cy="50" r="4" fill="#0f172a"/>
+      <circle cx="196" cy="52" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+      <text x="196" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#0369a1">1</text>
+
+      <!-- exp1 -->
+      <rect x="128" y="68" width="96" height="30" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+      <text x="176" y="87" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">exp1</text>
+
+      <!-- Edge 2 -->
+      <line x1="176" y1="98" x2="176" y2="122" stroke="#334155" stroke-width="1.8" marker-end="url(#arr39)"/>
+      <circle cx="196" cy="110" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+      <text x="196" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#0369a1">2</text>
+
+      <!-- exp2 diamond -->
+      <polygon points="176,124 234,148 176,172 118,148" fill="rgba(245,158,11,0.16)" stroke="#d97706" stroke-width="2"/>
+      <text x="176" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#92400e">exp2</text>
+
+      <!-- Edge 3 (True) -->
+      <line x1="176" y1="172" x2="176" y2="196" stroke="#059669" stroke-width="1.8" marker-end="url(#arr39)"/>
+      <text x="148" y="185" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="800" fill="#059669">True</text>
+      <circle cx="196" cy="184" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+      <text x="196" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#0369a1">3</text>
+
+      <!-- stmt -->
+      <rect x="128" y="198" width="96" height="28" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+      <text x="176" y="216" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">stmt</text>
+
+      <!-- Edge 4 -->
+      <line x1="176" y1="226" x2="176" y2="246" stroke="#334155" stroke-width="1.8" marker-end="url(#arr39)"/>
+      <circle cx="196" cy="236" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+      <text x="196" y="240" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#0369a1">4</text>
+
+      <!-- exp3 -->
+      <rect x="128" y="248" width="96" height="28" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+      <text x="176" y="266" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a">exp3</text>
+
+      <!-- Edge 5 (buggy back-edge to connector on edge 1) -->
+      <polyline points="176,276 176,292 64,292 64,50 170,50" fill="none" stroke="#e11d48" stroke-width="2" marker-end="url(#arr39)"/>
+      <circle cx="84" cy="148" r="10" fill="#ffffff" stroke="#e11d48" stroke-width="1.8"/>
+      <text x="84" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#be123c">5</text>
+
+      <!-- Edge 6 (False -> End) -->
+      <polyline points="234,148 286,148 286,274" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#arr39)"/>
+      <text x="262" y="140" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="11" font-weight="800" fill="#e11d48">False</text>
+      <circle cx="306" cy="222" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+      <text x="306" y="226" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#0369a1">6</text>
+
+      <!-- End -->
+      <ellipse cx="286" cy="292" rx="44" ry="16" fill="rgba(16,185,129,0.14)" stroke="#059669" stroke-width="2"/>
+      <text x="286" y="296" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="800" fill="#047857">End</text>
+    `);
+  }
+
   function get(spec) {
     if (!spec) return '';
     if (typeof spec === 'string') {
@@ -301,6 +405,8 @@
         case 'cia_triad': return renderCiaTriad();
         case 'yolo_timing': return renderYoloTiming();
         case 'call_stack': return renderCallStack();
+        case 'hk221_q10_flowchart': return renderHk221Q10Flowchart();
+        case 'hk221_q39_flowchart': return renderHk221Q39Flowchart();
         default: return '';
       }
     }

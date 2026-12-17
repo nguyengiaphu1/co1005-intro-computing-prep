@@ -1,15 +1,15 @@
 /* ==========================================================================
    CO1005 Introduction to Computing (HK261) — Main SPA Controller
    Warmly Tactile Study Studio Edition
-   Modes: Practice (245 Qs) | Mock Exam (45Q/60m) | Unlimited Structural & AI
-          | Full History Hub | Browse | Dedicated Guide & 48 Traps Page
+   Modes: Practice (310 Qs) | Mock Exam (45Q/60m + HK221 50Q + Ngũ Âm 15Q)
+          | Unlimited Structural & AI | Full History Hub | Browse | Guide (56 Traps)
    ========================================================================== */
 (function () {
   'use strict';
 
   const STORAGE_KEY = 'co1005_ic_prep_v2';
   const LEGACY_STORAGE_KEY = 'co1005_ic_prep_v1';
-  const LETTERS = ['A', 'B', 'C', 'D'];
+  const LETTERS = ['A', 'B', 'C', 'D', 'E'];
   const BLOOM_LABELS = {
     Remember: 'Ghi nhớ',
     Understand: 'Thông hiểu',
@@ -21,7 +21,8 @@
     .concat(window.CS_QUESTIONS_P1 || [])
     .concat(window.CS_QUESTIONS_P2 || [])
     .concat(window.CS_QUESTIONS_P3 || [])
-    .concat(window.CS_QUESTIONS_P4 || []);
+    .concat(window.CS_QUESTIONS_P4 || [])
+    .concat(window.CS_QUESTIONS_P5 || []);
 
   const CATEGORIES = window.CS_CATEGORIES || [];
   const CAT_MAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c]));
@@ -209,7 +210,7 @@
         return m;
       });
     }
-    rx = /(\/\/[^\n]*)|(&quot;[^&]*?&quot;|'[^']*?')|\b(if|else|switch|case|default|break|continue|while|do|for|return|static|const|true|false)\b|\b(int|double|float|char|bool|void|string)\b|\b(cout|cin|endl|setup|loop|delay|analogRead|analogWrite|digitalRead|digitalWrite|line_read_all|motor_set|motor_stop|HIGH|LOW|LEFT|RIGHT)\b|\b(\d+(?:\.\d+)?)\b/g;
+    rx = /(\/\/[^\n]*)|(&quot;[^&]*?&quot;|'[^']*?')|\b(if|else|switch|case|default|break|continue|while|do|for|return|static|const|true|false|using|namespace|goto|typeid)\b|\b(int|double|float|char|bool|void|string|auto)\b|\b(cout|cin|endl|std|setprecision|setw|fixed|abs|sqrt|setup|loop|delay|pinMode|analogRead|analogWrite|digitalRead|digitalWrite|line_read_all|motor_set|motor_stop|HIGH|LOW|INPUT|OUTPUT|LEFT|RIGHT)\b|\b(\d+(?:\.\d+)?)\b/g;
     return safe.replace(rx, (m, cm, str, kw, typ, fn, num) => {
       if (cm) return `<span class="tok-cm">${cm}</span>`;
       if (str) return `<span class="tok-str">${str}</span>`;
@@ -409,6 +410,8 @@
         case 'wrong': return hasAns && ans !== q.answer;
         case 'flagged': return Boolean(state.flagged[id]);
         case 'revision': return Boolean(q.isRevision);
+        case 'hk221': return q.examSet === 'hk221';
+        case 'nguam': return q.examSet === 'nguam';
         case 'trap': return Boolean(q.isTrap);
         case 'trapS': return q.trapTier === 'S';
         case 'code': return Boolean(q.code);
@@ -536,6 +539,8 @@
           <span class="pill pill-accent">${esc(catObj.short)}</span>
           <span class="pill">${esc(bloomVi)} (${esc(q.bloom || 'Apply')})</span>
           ${q.isRevision ? '<span class="pill pill-correct">Slide Revision HK261</span>' : ''}
+          ${q.examSet === 'hk221' ? '<span class="pill pill-accent">HK221 #2211 · Q' + String(q.examQNum).padStart(2, '0') + '</span>' : ''}
+          ${q.examSet === 'nguam' ? '<span class="pill pill-accent">Ngũ Âm · Gap Closer</span>' : ''}
           ${q.trapTier === 'S' ? `<span class="pill pill-trap-s">☠️ Bẫy S-Tier${q.trapId ? ' · ' + q.trapId : ''}</span>` : (q.isTrap ? `<span class="pill pill-trap">⚡ Bẫy A-Tier${q.trapId ? ' · ' + q.trapId : ''}</span>` : '')}
         </div>
         <button type="button" class="bookmark-btn ${isFlagged ? 'flagged' : ''}" id="toggleFlagBtn">
@@ -686,7 +691,7 @@
     const usedIds = new Set();
 
     for (const row of matrix.rows) {
-      const catPool = shuffleArr(ALL_QUESTIONS.filter((q) => q.cat === row.cat));
+      const catPool = shuffleArr(ALL_QUESTIONS.filter((q) => q.cat === row.cat && !q.isLegacyArduino));
       const rowPicked = [];
       for (const level of ['Remember', 'Understand', 'Apply', 'Analyze']) {
         const need = row[level] || 0;
@@ -712,6 +717,18 @@
   function buildExamQuestionList(preset) {
     if (preset === 'matrix45') {
       return { title: 'Đề Cuối Kỳ Chính Thức HK261 (Ma trận 45 câu)', minutes: 60, list: pickExactMatrix45() };
+    }
+    if (preset === 'hk221') {
+      const hk = ALL_QUESTIONS
+        .filter((q) => q.examSet === 'hk221')
+        .sort((a, b) => (a.examQNum || 0) - (b.examQNum || 0));
+      return { title: 'Đề Thật Cuối Kỳ HK221 — Mã đề 2211 (50 câu · 100% EN)', minutes: 60, list: hk };
+    }
+    if (preset === 'nguam15') {
+      const na = ALL_QUESTIONS
+        .filter((q) => q.examSet === 'nguam')
+        .sort((a, b) => (a.examQNum || 0) - (b.examQNum || 0));
+      return { title: 'Bộ 15 Câu Bẫy Gắt Ngũ Âm Điện Toán (100% EN)', minutes: 20, list: na };
     }
     if (preset === 'revision20') {
       const rev = ALL_QUESTIONS.filter((q) => q.isRevision);
@@ -744,7 +761,7 @@
 
   function prepareExamItems(rawList, shuffleOpts) {
     return rawList.map((q) => {
-      if (!shuffleOpts) return Object.assign({}, q, { options: q.options.slice() });
+      if (!shuffleOpts || q.noShuffleOpts) return Object.assign({}, q, { options: q.options.slice() });
       const indexed = q.options.map((text, idx) => ({ text, isAns: idx === q.answer }));
       const sh = shuffleArr(indexed);
       return Object.assign({}, q, {
@@ -1623,6 +1640,8 @@
     const filtered = ALL_QUESTIONS.filter((q) => {
       if (state.browseCat !== 'all' && String(q.cat) !== String(state.browseCat)) return false;
       if (state.browseTag === 'revision' && !q.isRevision) return false;
+      if (state.browseTag === 'hk221' && q.examSet !== 'hk221') return false;
+      if (state.browseTag === 'nguam' && q.examSet !== 'nguam') return false;
       if (state.browseTag === 'trap' && !q.isTrap) return false;
       if (state.browseTag === 'trapS' && q.trapTier !== 'S') return false;
       if (state.browseTag === 'code' && !q.code) return false;
@@ -1656,6 +1675,8 @@
               <span class="pill pill-accent">${esc(catObj.short)}</span>
               <span class="pill">${esc(BLOOM_LABELS[q.bloom] || q.bloom)}</span>
               ${q.isRevision ? '<span class="pill pill-correct">Revision HK261</span>' : ''}
+              ${q.examSet === 'hk221' ? '<span class="pill pill-accent">HK221 #2211 · Q' + String(q.examQNum).padStart(2, '0') + '</span>' : ''}
+              ${q.examSet === 'nguam' ? '<span class="pill pill-accent">Ngũ Âm</span>' : ''}
               ${q.trapTier === 'S' ? `<span class="pill pill-trap-s">☠️ S-Tier ${q.trapId || ''}</span>` : (q.isTrap ? '<span class="pill pill-trap">⚡ Bẫy</span>' : '')}
             </div>
             <span class="muted-text" style="font-size:12px;">${esc(q.source)}</span>
@@ -1708,7 +1729,7 @@
     });
   }
 
-  // ==================== DEDICATED GUIDE & 48 TRAPS FULL PAGE ====================
+  // ==================== DEDICATED GUIDE & 56 TRAPS FULL PAGE ====================
   function renderGuidePage(instantThumb) {
     const body = document.getElementById('guidePageBody');
     const guide = window.CS_GUIDE;
@@ -2005,7 +2026,7 @@
           return `<option value="${c.id}">${esc(c.name)} (${cnt})</option>`;
         }).join('');
     }
-    document.getElementById('tabTrapCount').textContent = String((window.CS_GUIDE && window.CS_GUIDE.traps.length) || 48);
+    document.getElementById('tabTrapCount').textContent = String((window.CS_GUIDE && window.CS_GUIDE.traps.length) || 56);
   }
 
   function wireEvents() {
@@ -2054,7 +2075,7 @@
       state.currentPos = 0;
       saveState();
       renderPractice();
-      showToast('Đã trộn ngẫu nhiên toàn bộ 245 câu hỏi!');
+      showToast(`Đã trộn ngẫu nhiên toàn bộ ${ALL_QUESTIONS.length} câu hỏi!`);
     };
     document.getElementById('resetProgressBtn').onclick = () => {
       openConfirmModal('Làm lại từ đầu?', 'Toàn bộ tiến độ trả lời và đánh dấu sẽ được đặt về 0.', 'Xoá tiến độ', () => {
@@ -2194,9 +2215,10 @@
         else if (key === 'f') {
           if (state.flagged[qId]) delete state.flagged[qId]; else state.flagged[qId] = true;
           saveState(); renderPractice();
-        } else if (['1', '2', '3', '4', 'a', 'b', 'c', 'd'].includes(key)) {
-          const idx = ['1', '2', '3', '4'].includes(key) ? Number(key) - 1 : 'abcd'.indexOf(key);
-          handlePracticeChoice(qId, idx);
+        } else if (['1', '2', '3', '4', '5', 'a', 'b', 'c', 'd', 'e'].includes(key)) {
+          const idx = ['1', '2', '3', '4', '5'].includes(key) ? Number(key) - 1 : 'abcde'.indexOf(key);
+          const qObj = getQById(qId);
+          if (qObj && idx < qObj.options.length) handlePracticeChoice(qId, idx);
         }
       } else if (state.mode === 'generator' && state.genCurrent) {
         if (['1', '2', '3', '4', 'a', 'b', 'c', 'd'].includes(key) && state.genChosen === null) {

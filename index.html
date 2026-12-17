@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ôn Tập Nhập Môn Điện Toán (245 Câu &amp; 48 Bẫy) — CO1005 | HCMUT HK261</title>
-  <meta name="description" content="Hệ thống ôn thi cuối kỳ CO1005 Introduction to Computing (Nhập môn Điện toán) ĐH Bách Khoa TP.HCM HK261 — 245 câu chuẩn Ma trận 45 câu, Trang Cẩm nang 48 Bẫy, Bộ sinh biến thể cấu trúc vô hạn & AI Generator.">
+  <title>Ôn Tập Nhập Môn Điện Toán (310 Câu &amp; 56 Bẫy) — CO1005 | HCMUT HK261</title>
+  <meta name="description" content="Hệ thống ôn thi cuối kỳ CO1005 Introduction to Computing (Nhập môn Điện toán) ĐH Bách Khoa TP.HCM HK261 — 310 câu gồm Ma trận HK261, Full đề thật HK221 (Mã 2211, 50 câu EN), 15 bẫy Ngũ Âm, Trang Cẩm nang 56 Bẫy, Bộ sinh vô hạn & AI Generator.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='32%25' cy='25%25' r='75%25'%3E%3Cstop offset='0%25' stop-color='%23FFD06A'/%3E%3Cstop offset='55%25' stop-color='%23FF8428'/%3E%3Cstop offset='100%25' stop-color='%23FF4E2A'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3Cpath d='M21 44c-2.6-5 3-9.8.3-15.2-1.8-3.6-1.3-6.8.5-9.2M32 46.5c-2.6-5.4 3-10.6.3-16.5-1.8-4-1.3-7.6.5-10.4M43 44c-2.6-5 3-9.8.3-15.2-1.8-3.6-1.3-6.8.5-9.2' fill='none' stroke='%23FFFDFB' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +47,7 @@
       <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="Chế độ học tập">
         <span class="segmented-thumb" id="modeTabThumb" aria-hidden="true"></span>
         <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="practice">
-          Luyện tập <span class="tab-count" id="tabPracticeCount">245</span>
+          Luyện tập <span class="tab-count" id="tabPracticeCount">310</span>
         </button>
         <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="exam">
           Thi thử (60p)
@@ -62,7 +62,7 @@
           Tra cứu
         </button>
         <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="guide" id="guideModeTab">
-          <span id="guideTabLabel">Cẩm nang Bẫy</span> <span class="tab-count" id="tabTrapCount">48</span>
+          <span id="guideTabLabel">Cẩm nang Bẫy</span> <span class="tab-count" id="tabTrapCount">56</span>
         </button>
       </nav>
 
@@ -125,7 +125,7 @@
             <div class="stats-grid">
               <div class="stat-box">
                 <span class="stat-label">Đã làm</span>
-                <span class="stat-val"><strong id="statAnswered">0</strong><span class="stat-sub" id="statTotal">/245</span></span>
+                <span class="stat-val"><strong id="statAnswered">0</strong><span class="stat-sub" id="statTotal">/310</span></span>
               </div>
               <div class="stat-box">
                 <span class="stat-label">Trả lời đúng</span>
@@ -175,8 +175,10 @@
               <option value="correct">Câu làm đúng</option>
               <option value="flagged">Đã đánh dấu xem lại</option>
               <option value="revision">20 câu Slide Revision HK261</option>
-              <option value="trap">Chỉ câu Bẫy / Boss (157 câu)</option>
-              <option value="trapS">Chỉ Bẫy S-Tier (95 câu chí mạng)</option>
+              <option value="hk221">Đề thật Cuối kỳ HK221 — Mã 2211 (50 câu EN)</option>
+              <option value="nguam">Bẫy gắt Ngũ Âm Điện Toán (15 câu EN)</option>
+              <option value="trap">Chỉ câu Bẫy / Boss</option>
+              <option value="trapS">Chỉ Bẫy S-Tier chí mạng</option>
               <option value="code">Chỉ câu Đọc Code / Trace / SQL / ASM</option>
               <option value="applyAnalyze">Chỉ Vận dụng &amp; Phân tích (53% đề thi)</option>
               <option value="svg">Chỉ câu có Sơ đồ trực quan SVG</option>
@@ -194,7 +196,7 @@
           <aside class="glass-panel navigator-card" aria-label="Bảng danh sách câu hỏi">
             <div class="nav-header">
               <h2 class="nav-title">Bảng danh sách câu hỏi</h2>
-              <span class="nav-count" id="navCountLabel">245 câu</span>
+              <span class="nav-count" id="navCountLabel">310 câu</span>
             </div>
             <div class="nav-legend">
               <span class="leg-item"><i class="dot dot-correct"></i>Đúng</span>
@@ -221,10 +223,20 @@
               <div class="preset-title">Đề Cuối Kỳ Chính Thức (45 câu)</div>
               <div class="preset-meta">45 câu • 60 phút • Khớp từng ô 7×4: C++(8), Hàm(7), Von Neumann(7), SQL(6), AI(6), LLM/Sec(6), YOLO(5) · Ghi nhớ 8 / Hiểu 13 / Vận dụng 15 / Phân tích 9</div>
             </button>
+            <button type="button" class="preset-card" data-preset="hk221">
+              <div class="preset-badge">Đề Thi Thật HCMUT • Mã đề 2211 (100% EN)</div>
+              <div class="preset-title">Đề Cuối Kỳ HK221 — Mã 2211 (50 câu)</div>
+              <div class="preset-meta">50 câu • 60 phút • Full đề thật CO1005 HK221 (27/12/2022) dịch chuẩn 100% tiếng Anh, giữ nguyên thứ tự Q01–Q50, kèm sơ đồ lưu đồ SVG &amp; đáp án Solution 2211</div>
+            </button>
             <button type="button" class="preset-card" data-preset="revision20">
               <div class="preset-badge">Slide Ôn Tập Thầy Bách HK261</div>
               <div class="preset-title">Bộ 20 Câu Revision Chính Thức</div>
               <div class="preset-meta">20 câu • 30 phút • Đủ 20/20 câu gốc từ file Final Exam Review (65 slide) kèm lời giải song ngữ</div>
+            </button>
+            <button type="button" class="preset-card" data-preset="nguam15">
+              <div class="preset-badge">Ôn Tập Ngũ Âm Điện Toán • Lấp 10 Lỗ Hổng</div>
+              <div class="preset-title">Bẫy Gắt Ngũ Âm Điện Toán (15 câu)</div>
+              <div class="preset-meta">15 câu • 20 phút • 100% tiếng Anh phủ trọn bẫy a++ + ++b, auto/typeid, narrowing {}, prototype cục bộ, vòng lặp sửa biến ngoài, RAM/ROM &amp; Arduino vs YOLO</div>
             </button>
             <button type="button" class="preset-card" data-preset="traps30">
               <div class="preset-badge">Cày 10 điểm • Chống sập bẫy</div>
@@ -419,6 +431,8 @@
           <select id="browseTagFilter" class="glass-select" aria-label="Lọc thẻ tra cứu">
             <option value="all">Tất cả loại câu</option>
             <option value="revision">20 câu Slide Revision HK261</option>
+            <option value="hk221">Đề thật HK221 — Mã 2211 (50 câu)</option>
+            <option value="nguam">Bẫy gắt Ngũ Âm Điện Toán (15 câu)</option>
             <option value="trap">Câu Bẫy / Boss</option>
             <option value="trapS">Chỉ Bẫy S-Tier</option>
             <option value="code">Có đoạn Code / SQL / ASM</option>
@@ -429,21 +443,21 @@
             <span>Hiện sẵn đáp án đúng</span>
           </label>
         </div>
-        <div class="browse-meta-line" id="browseCountMeta">Hiển thị 245 câu hỏi</div>
+        <div class="browse-meta-line" id="browseCountMeta">Hiển thị 310 câu hỏi</div>
         <div class="browse-list" id="browseListContainer"></div>
       </section>
 
       <!-- ==================== VIEW 6: DEDICATED CẨM NANG BẪY, API & MA TRẬN FULL PAGE ==================== -->
-      <section id="view-guide" class="mode-view" hidden aria-label="Trang riêng Cẩm nang 48 Bẫy, API và Ma trận HK261">
+      <section id="view-guide" class="mode-view" hidden aria-label="Trang riêng Cẩm nang 56 Bẫy, API và Ma trận HK261">
         <div class="glass-panel guide-header-card">
           <div class="guide-hero-top">
             <div>
-              <h1 class="gen-title">Cẩm Nang 10đ: 48 Bẫy Kinh Điển, API &amp; Ma Trận HK261</h1>
-              <p class="muted-text">Trang tra cứu chuyên sâu 48 bẫy chí mạng trên cả 7 chủ đề (so sánh Myth vs Truth + code phản ví dụ + mẹo phá bẫy 3 giây), cú pháp C++17/SQL/ASM/YOLO UNO và Ma trận chính thức 45 câu.</p>
+              <h1 class="gen-title">Cẩm Nang 10đ: 56 Bẫy Kinh Điển, API &amp; Ma Trận HK261</h1>
+              <p class="muted-text">Trang tra cứu chuyên sâu 56 bẫy chí mạng trên cả 7 chủ đề (bao gồm bẫy đề thật HK221 &amp; Ngũ Âm: Myth vs Truth + code phản ví dụ + mẹo phá bẫy 3 giây), cú pháp C++17/SQL/ASM/YOLO UNO và Ma trận chính thức 45 câu.</p>
             </div>
             <div class="guide-tabs" id="guidePageTabs" role="tablist" aria-label="Chuyên mục cẩm nang">
               <span class="segmented-thumb" id="guideTabThumb" aria-hidden="true"></span>
-              <button type="button" class="guide-tab active" role="tab" aria-selected="true" data-dtab="traps">48 Bẫy S/A-Tier</button>
+              <button type="button" class="guide-tab active" role="tab" aria-selected="true" data-dtab="traps">56 Bẫy S/A-Tier</button>
               <button type="button" class="guide-tab" role="tab" aria-selected="false" data-dtab="apis">Cú pháp &amp; API</button>
               <button type="button" class="guide-tab" role="tab" aria-selected="false" data-dtab="formulas">Ma trận &amp; Công thức</button>
             </div>
@@ -456,7 +470,7 @@
 
     <!-- Quiet Footer -->
     <footer class="glass-panel app-footer" role="contentinfo">
-      <span><strong>CO1005 — Introduction to Computing (HK261)</strong> • 245 câu chuẩn Ma trận 45 câu • 48 Bẫy chuyên sâu • 13 Bộ sinh vô hạn &amp; AI • Lưu Lịch sử tự động</span>
+      <span><strong>CO1005 — Introduction to Computing (HK261)</strong> • 310 câu (HK261 + Full Đề HK221 + Ngũ Âm) • 56 Bẫy chuyên sâu • 13 Bộ sinh vô hạn &amp; AI • Lưu Lịch sử tự động</span>
       <span>Warmly Tactile UI • <a href="https://lexuanbach.github.io/1005/index.html" target="_blank" rel="noopener" class="footer-link">Web môn học CO1005</a></span>
     </footer>
   </div>
@@ -477,14 +491,15 @@
   <div class="toast-host" id="toastHost" aria-live="polite"></div>
 
   <!-- Classic Deferred Scripts (Works on BOTH file:// and http:// with zero build step!) -->
-  <script src="js/svg-diagrams.js?v=2"></script>
-  <script src="js/data-trap-guide.js?v=2"></script>
+  <script src="js/svg-diagrams.js?v=4"></script>
+  <script src="js/data-trap-guide.js?v=4"></script>
   <script src="js/data-part1.js?v=2"></script>
   <script src="js/data-part2.js?v=2"></script>
   <script src="js/data-part3.js?v=2"></script>
   <script src="js/data-part4.js?v=2"></script>
+  <script src="js/data-part5-hk221.js?v=4"></script>
   <script src="js/generator.js?v=2"></script>
   <script src="js/ai-generator.js?v=2"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

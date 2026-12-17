@@ -412,6 +412,72 @@
       truth: 'setup() chỉ chạy ĐÚNG 1 LẦN khi khởi động mạch (vd: gán n = 10), sau đó loop() chạy lặp lại mãi (4 lượt n += 2 → 10 + 8 = 18). motor_set và motor_stop điều khiển TỪNG ĐỘNG CƠ RIÊNG BIỆT (trái/phải độc lập để rẽ).',
       fix: 'Công thức nhanh: Kết quả sau K lượt loop = (giá trị cuối setup) + K × (thay đổi mỗi loop).',
       code: 'int n=0; void setup(){ n=10; } void loop(){ n+=2; }\n// Sau setup + 4 lượt loop: n = 10 + 4*2 = 18'
+    },
+
+    // ==================== PAST-EXAM & NGŨ ÂM S-TIER TRAPS (T49–T56) ====================
+    {
+      id: 'T49', topic: 1, tier: 'S',
+      title: 'Tiền tố (++x) vs Hậu tố (x++) & Bẫy while (i++ < 10); in 11!',
+      myth: 'while (i++ < 10); dừng khi i = 10 nên sau vòng lặp cout << i in 10.',
+      truth: 'Khi i = 10, điều kiện (10 < 10) trả về FALSE nhưng toán tử hậu tố i++ VẪN CỘNG i lên 11 trước khi thoát vòng lặp! Tương tự trong a++ + ++b: a++ lấy giá trị cũ của a rồi mới tăng, còn ++b tăng b trước rồi mới lấy giá trị mới.',
+      fix: 'Gặp while(i++ < N); → sau vòng lặp i luôn là N + 1! Gặp a++ dùng trước tăng sau, ++b tăng trước dùng sau.',
+      code: 'int i = 0;\nwhile (i++ < 10) ;  // Khi i=10: 10<10 false, nhưng i vẫn ++ → 11!\ncout << i;          // In: 11 (KHÔNG phải 10!)'
+    },
+    {
+      id: 'T50', topic: 1, tier: 'S',
+      title: 'Dangling else & break trong switch/if trần (HK221 Q27, Q31, Q40, Q50)',
+      myth: 'else khớp theo mức thụt đầu dòng; break trong switch thoát luôn vòng for bao ngoài; break trong if vẫn chạy bình thường.',
+      truth: 'C++ bỏ qua thụt lề: else LUÔN gắn với lệnh if gần nhất chưa có else. break chỉ thoát 1 lớp loop HOẶC switch trong cùng (trong switch lồng trong for → chỉ thoát switch). Còn break nằm trong if trần (không có loop/switch bao ngoài) → LỖI BIÊN DỊCH!',
+      fix: 'Không tin indentation — đếm ngược lên lệnh if gần nhất! break = thoát đúng 1 lớp loop/switch gần nhất.',
+      code: 'if (a == 0) { cout << "Hi"; break; } // Compilation error (no loop/switch)!\n// Còn: for(...) { switch(i) { case 1: if(a<3) break; } } → chỉ thoát switch!'
+    },
+    {
+      id: 'T51', topic: 1, tier: 'S',
+      title: 'Khai báo sai int x = 0, y = z = 1;, biến chưa khởi tạo UB & bẫy a =+ 1',
+      myth: 'int a, b = 10; gán cả a và b bằng 10; int x = 0, y = z = 1; hợp lệ; a =+ 1 giống a += 1.',
+      truth: 'int a, b = 10; chỉ khởi tạo b = 10, còn a giữ giá trị rác (Undefined Behavior nếu đọc!). int x = 0, y = z = 1; lỗi biên dịch vì z chưa được khai báo khi gán cho y. Còn a =+ 1 thực chất là a = (+1) (gán bằng 1, KHÔNG phải cộng thêm 1!).',
+      fix: 'Soi cực kỹ: "=+" là gán số dương, "+=" mới là cộng dồn! Khai báo nhiều biến cần gán riêng từng biến.',
+      code: 'int a, b = 10;        // a chưa khởi tạo → UB!\nint x = 0, y = z = 1; // Error: z not declared yet!\na =+ 1;               // Gán a = 1 (KHÔNG phải a += 1!)'
+    },
+    {
+      id: 'T52', topic: 1, tier: 'S',
+      title: 'setprecision(5) KHÔNG có fixed & cout << double tự bỏ .0',
+      myth: 'cout << setprecision(5) << 58.6793 in 5 chữ số sau dấu phẩy (58.67930); double r = 12 in ra 12.0.',
+      truth: 'Khi KHÔNG có std::fixed, setprecision(5) định dạng TỔNG 5 chữ số có nghĩa (58.6793 → 58.679). Ngoài ra, mặc định cout << double bỏ luôn phần .0 khi là số nguyên (12.0 chỉ in 12)! Cần #include <iomanip> để dùng setprecision.',
+      fix: 'Không có fixed → đếm TỔNG chữ số có nghĩa! Số thực nguyên (12.0) in mặc định ra 12.',
+      code: 'cout << setprecision(5) << 58.6793; // In: 58.679 (5 significant digits!)\ndouble r = 12.0; cout << r;         // In: 12 (KHÔNG có .0!)'
+    },
+    {
+      id: 'T53', topic: 1, tier: 'S',
+      title: 'auto phải khởi tạo ngay, Narrowing {5.0} & continue trong while gây lặp vô tận',
+      myth: 'auto result; rồi gán sau được; auto sum = 0 rồi cộng double sẽ tự đổi thành double; while + continue giống for + continue.',
+      truth: 'auto BẮT BUỘC khởi tạo ngay lúc khai báo (auto result; → lỗi biên dịch); auto sum = 0 chốt cứng kiểu int suốt đời. Trong C++11+, int a[5]={1,2,3,4,5.0}; lỗi narrowing conversion. Còn continue trong while bỏ qua dòng i++ ở cuối thân → LẶP VÔ TẬN (khác for vẫn chạy i++!).',
+      fix: 'while + continue trước i++ = Infinite loop! auto không đổi kiểu sau khi khởi tạo!',
+      code: 'int i = 0; while (i < 10) { if (i == 5) continue; cout << i; i++; } // LẶP VÔ TẬN!\nauto sum = 0; sum += 5.5; // sum vẫn là int (typeid = i)!'
+    },
+    {
+      id: 'T54', topic: 1, tier: 'S',
+      title: 'Vòng trong sửa biến vòng ngoài (i++) & Toán tử dấu phẩy (cout << i, j << "--")',
+      myth: 'Vòng for (j=0; j<5; j++) không ảnh hưởng biến i của vòng ngoài; cout << i, j << "--"; in cả i và j.',
+      truth: 'Nếu thân vòng trong chạy if (j % 2) i++; thì biến i của vòng ngoài bị đẩy vọt lên mỗi khi j lẻ (giảm số lần lặp của vòng ngoài!). Còn dấu phẩy , có độ ưu tiên THẤP NHẤT: (cout << i), (j << "--") cố dịch bit int j bởi chuỗi → LỖI BIÊN DỊCH!',
+      fix: 'Khi trace vòng lặp lồng, kiểm tra thân vòng trong có đụng tới biến i không! Luôn nối cout bằng <<, không dùng dấu phẩy.',
+      code: 'for (int i=0; i<5; i++)\n  for (int j=0; j<5; j++) { if (j%2) i++; count++; } // count = 10 (KHÔNG phải 25!)'
+    },
+    {
+      id: 'T55', topic: 2, tier: 'S',
+      title: 'Prototype cục bộ trong main() (HỢP LỆ!), thiếu () ở void car{} & aliasing f(x, x)',
+      myth: 'Đặt void foo(); bên trong main() là lỗi biên dịch; truyền cùng biến x vào mysterious(int i, int &k) làm x tăng 2.',
+      truth: 'C++ CHO PHÉP khai báo function prototype cục bộ ngay trong main() miễn là trước lúc gọi (in bình thường!). Ngược lại, định nghĩa hàm thiếu ngoặc tròn void car { ... } là lỗi biên dịch. Với mysterious(x, x) nhận (int i, int &k), chỉ k là tham chiếu → x chỉ tăng đúng 1!',
+      fix: 'Prototype trong main() = HỢP LỆ! Soi dấu () sau tên hàm và soi từng dấu & khi truyền trùng biến f(x, x)!',
+      code: 'int main() { void foo(); cout << "1 "; foo(); } // HỢP LỆ → In: 1 2!\nvoid mysterious(int i, int &k){ i++; k++; } // mysterious(x,x) với x=0 → x = 1!'
+    },
+    {
+      id: 'T56', topic: 3, tier: 'S',
+      title: 'Địa chỉ LỚN NHẤT với k bit là 2^k − 1 (KHÔNG phải 2^k!) & RAM vs ROM',
+      myth: 'Địa chỉ 8 bit thì địa chỉ lớn nhất là 256; RAM lưu dữ liệu vĩnh viễn khi tắt nguồn.',
+      truth: 'k bit tạo ra 2^k ô nhớ được đánh số từ 0 đến 2^k − 1 → với 8 bit, số ô nhớ là 256 nhưng ĐỊA CHỈ LỚN NHẤT là 255! RAM là bộ nhớ khả biến (volatile — mất dữ liệu khi tắt nguồn, đọc/ghi nhanh), còn ROM là bất biến (non-volatile — giữ firmware/BIOS khi mất điện).',
+      fix: 'Đọc kỹ câu hỏi hỏi "SỐ Ô NHỚ" (2^k) hay "ĐỊA CHỈ LỚN NHẤT" (2^k − 1)!',
+      code: '8-bit address → 2^8 = 256 cells, addresses 0 .. 255 (max = 255!)'
     }
   ];
 

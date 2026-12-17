@@ -16,6 +16,7 @@ const files = [
   'js/data-part2.js',
   'js/data-part3.js',
   'js/data-part4.js',
+  'js/data-part5-hk221.js',
   'js/generator.js'
 ];
 
@@ -29,15 +30,16 @@ const allQ = [
   ...w.CS_QUESTIONS_P1,
   ...w.CS_QUESTIONS_P2,
   ...w.CS_QUESTIONS_P3,
-  ...w.CS_QUESTIONS_P4
+  ...w.CS_QUESTIONS_P4,
+  ...w.CS_QUESTIONS_P5
 ];
 
 const errors = [];
 console.log(`Loaded ${allQ.length} static questions across ${w.CS_CATEGORIES.length} topics.`);
 console.log(`Loaded ${w.CS_GUIDE.traps.length} traps, ${w.CS_GUIDE.apis.length} API guides, ${w.CS_GUIDE.formulas.length} formula groups.`);
 
-if (allQ.length !== 245) errors.push(`Expected 245 questions, got ${allQ.length}`);
-if (w.CS_GUIDE.traps.length !== 48) errors.push(`Expected 48 traps, got ${w.CS_GUIDE.traps.length}`);
+if (allQ.length !== 310) errors.push(`Expected 310 questions, got ${allQ.length}`);
+if (w.CS_GUIDE.traps.length !== 56) errors.push(`Expected 56 traps, got ${w.CS_GUIDE.traps.length}`);
 
 const trapIds = new Set(w.CS_GUIDE.traps.map((t) => t.id));
 const ids = new Set();
@@ -61,11 +63,11 @@ for (const q of allQ) {
   if (!q.stem || q.stem.trim().length < 10) errors.push(`Q${q.id}: invalid stem`);
   if (!['Remember', 'Understand', 'Apply', 'Analyze'].includes(q.bloom)) errors.push(`Q${q.id}: invalid bloom ${q.bloom}`);
   if (q.trapId && !trapIds.has(q.trapId)) errors.push(`Q${q.id}: unknown trapId ${q.trapId}`);
-  if (!Array.isArray(q.options) || q.options.length !== 4) errors.push(`Q${q.id}: must have 4 options`);
-  else if (new Set(q.options.map((o) => String(o).trim())).size !== 4) {
+  if (!Array.isArray(q.options) || (q.options.length !== 4 && q.options.length !== 5)) errors.push(`Q${q.id}: must have 4 or 5 options`);
+  else if (new Set(q.options.map((o) => String(o).trim())).size !== q.options.length) {
     errors.push(`Q${q.id}: duplicate option text: ${JSON.stringify(q.options)}`);
   }
-  if (typeof q.answer !== 'number' || q.answer < 0 || q.answer > 3) errors.push(`Q${q.id}: invalid answer ${q.answer}`);
+  if (typeof q.answer !== 'number' || q.answer < 0 || q.answer >= q.options.length) errors.push(`Q${q.id}: invalid answer ${q.answer}`);
   if (!q.exp || !q.exp.core || !q.exp.tip) errors.push(`Q${q.id}: missing explanation core/tip`);
   if (q.diagram) {
     const svg = w.CS_SVG.get(q.diagram);
@@ -111,6 +113,21 @@ for (const chk of expectedRevisionAnswers) {
     }
   }
 }
+
+// Verify all 50 official HK221 (Code 2211) answers against Solution 2211!
+const hk221Expected = 'cdaaadaddbaaacaadeabccbbcabcbacbdcdccdbddddcecdbbb';
+const hk221Qs = allQ.filter((x) => x.examSet === 'hk221').sort((a, b) => a.examQNum - b.examQNum);
+if (hk221Qs.length !== 50) errors.push(`Expected 50 HK221 questions, got ${hk221Qs.length}`);
+for (let i = 0; i < hk221Qs.length; i++) {
+  const q = hk221Qs[i];
+  const expectedIdx = 'abcde'.indexOf(hk221Expected[i]);
+  if (q.examQNum !== i + 1) errors.push(`HK221 ordering mismatch at idx ${i}: got examQNum ${q.examQNum}`);
+  if (q.answer !== expectedIdx) {
+    errors.push(`HK221 Q${q.examQNum} (ID #${q.id}) answer mismatch: got ${'abcde'[q.answer]}, expected ${hk221Expected[i]}`);
+  }
+}
+const nguamQs = allQ.filter((x) => x.examSet === 'nguam');
+if (nguamQs.length !== 15) errors.push(`Expected 15 Ngũ Âm questions, got ${nguamQs.length}`);
 
 // Check for stray CJK chars or placeholder corruption across all questions & traps
 const cjkRx = /[\u4E00-\u9FFF]/;

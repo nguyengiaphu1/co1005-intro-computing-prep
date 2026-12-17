@@ -1,7 +1,7 @@
 # CO1005 Intro to Computing Prep (HK261) — Project Context & Agent Quickstart
 
 > **Purpose**: Single-source-of-truth context file for AI assistants and developers. Read this file first in a new session instead of scanning the entire repository.
-> **Last Updated**: 2026-12-17 (`main` @ `63fb6cc`: Warmly Tactile UI redesign + dedicated full-page Cẩm nang Bẫy + persistent History)
+> **Last Updated**: 2026-12-17 (`main`: Added Full HK221 Final Exam Code 2211 50Q EN preset + 15 Ngũ Âm gap-closing traps + 8 S-Tier traps T49–T56 + 2 SVG flowcharts)
 
 ## 1. Project Overview & Tech Stack
 - **Product**: Static SPA exam-prep web app for **CO1005 — Introduction to Computing (HCMUT HK261, classes CC01/CC02/CC04)** aligned with the official 45-question / 60-minute HK261 7×4 Bloom Matrix and instructor review slides (`https://lexuanbach.github.io/1005/index.html`).
@@ -21,13 +21,13 @@
 
 ## 3. Data Model / Schema, Security & Core APIs
 - **Global Namespace (`window.*`)**:
-  - `window.CS_SVG`: `{ get(key) }` — 11 static SVGs + dynamic 4-eye YOLO UNO line-follower SVG (`yolo_line_XXXX`).
+  - `window.CS_SVG`: `{ get(key) }` — 13 static SVGs (incl. `hk221_q10_flowchart`, `hk221_q39_flowchart`) + dynamic 4-eye YOLO UNO line-follower SVG (`yolo_line_XXXX`).
   - `window.CS_CATEGORIES`: 7 official HK261 topics (`id: 1..7`, `name`, `short`).
-  - `window.CS_GUIDE`: `{ traps[48], apis[8], formulas[3], matrix }`
+  - `window.CS_GUIDE`: `{ traps[56], apis[8], formulas[3], matrix }`
     - `matrix`: Official HK261 45Q / 60m table — Topics 1..7 totals `[8, 7, 7, 6, 6, 6, 5]`; Bloom totals `{ Remember: 8, Understand: 13, Apply: 15, Analyze: 9 }`.
-    - `traps`: 48 S/A-Tier traps (`T01`–`T48`: `id, topic, tier, title, myth, truth, code, fix`).
-  - `window.CS_QUESTIONS_P1`..`P4`: **245 static MCQs** (35/topic; 20/20 official Revision HK261 Q01–Q20; 157 traps incl. 95 S-Tier; 112 code Qs; 22 SVGs).
-    - Schema: `{ id, cat, bloom, isRevision?, isTrap?, trapTier?, trapId?, source, stem, code?, codeLang?, diagram?, hint?, options[4], answer (0..3), exp: { core, trace?, tip, distractors? } }`.
+    - `traps`: 56 S/A-Tier traps (`T01`–`T56`: `id, topic, tier, title, myth, truth, code, fix`), including 8 past-exam/Ngũ Âm S-Tier traps (`T49`–`T56`).
+  - `window.CS_QUESTIONS_P1`..`P5`: **310 static MCQs** (245 HK261 core + 50 full HK221 Final Exam Code 2211 in 100% English + 15 Ngũ Âm Điện Toán gap-closing traps; 20/20 official Revision HK261 Q01–Q20; 192 traps incl. 121 S-Tier; 143 code Qs; 24 SVGs).
+    - Schema: `{ id, cat, bloom, isRevision?, examSet? ('hk221'|'nguam'), examQNum?, isLegacyArduino?, noShuffleOpts?, isTrap?, trapTier?, trapId?, source, stem, code?, codeLang?, diagram?, hint?, options[4|5], answer (0..options.length-1), exp: { core, trace?, tip, distractors? } }`.
   - `window.CS_GENERATOR`: `{ types[13], generate(typeId), mutateFromQuestion(q) }` — 13 offline structural/simulation engines (C++ switch/short-circuit/static/aliasing/recursion, Toy ASM, Mini SQL with `NULL`/`HAVING`, AI/GD, Security/LLM, YOLO UNO 4-eye + dynamic SVG, Structural Mutator).
   - `window.CS_AI`: `{ DEFAULT_MODELS, loadConfig, saveConfig, clearConfig, loadHistory, generateWithAI }` — optional browser-only LLM calls.
 - **Persistent State (`co1005_ic_prep_v2`)**:
@@ -48,10 +48,10 @@
   - `js/ai-generator.js` — Optional Gemini/OpenAI/Groq/OpenRouter JSON-validated question generator.
   - `js/svg-diagrams.js` — Static + dynamic SVG generators.
 - **Question Bank & Guide Data**:
-  - `js/data-trap-guide.js` — 7 `CS_CATEGORIES`, 48 `traps`, 8 `apis`, 3 `formulas` groups, official 7×4 `matrix`.
-  - `js/data-part1.js` (IDs 1–60), `js/data-part2.js` (IDs 61–120), `js/data-part3.js` (IDs 121–210), `js/data-part4.js` (IDs 211–245 Hard Boss Apply/Analyze).
+  - `js/data-trap-guide.js` — 7 `CS_CATEGORIES`, 56 `traps` (`T01`–`T56`), 8 `apis`, 3 `formulas` groups, official 7×4 `matrix`.
+  - `js/data-part1.js` (IDs 1–60), `js/data-part2.js` (IDs 61–120), `js/data-part3.js` (IDs 121–210), `js/data-part4.js` (IDs 211–245 Hard Boss Apply/Analyze), `js/data-part5-hk221.js` (IDs 246–295 Full HK221 Final Exam Code 2211 EN + IDs 296–310 Ngũ Âm 15 Gap-Closing Traps).
 - **Validation**:
-  - `scripts/validate_bank.mjs` — Verifies 245 Qs, 20 official revision keys, zero CJK/control-char leaks, all 28 cells of the 7×4 HK261 matrix, 48 traps, SVG references, and 1,300 dynamic generator runs.
+  - `scripts/validate_bank.mjs` — Verifies 310 Qs, 20 official Revision HK261 keys, 50/50 official HK221 Solution 2211 keys, 15 Ngũ Âm gap-closing Qs, zero CJK/control-char leaks, all 28 cells of the 7×4 HK261 matrix, 56 traps, SVG references, and 1,300 dynamic generator runs.
 
 ## 5. Non-Negotiable Conventions & Verification Gate
 - **Language Policy**: All MCQ stems & options are **100% English**; explanations (`exp.core`, `exp.tip`, `exp.distractors`) and UI chrome are **bilingual VI–EN / Vietnamese**.
@@ -82,3 +82,4 @@ Update `Last Updated`, patch affected Sections 1–6, and append a row below bef
 | 2026-12-17 | `1ac1016` | Added persistent History Hub (Exam/Generator/Practice + JSON backup), fixed mobile overflow, published GitHub Pages. |
 | 2026-12-17 | `63fb6cc` | Redesigned UI to Warmly Tactile Study Studio (CO1023 v4 parity), promoted `Cẩm nang Bẫy` to dedicated full page `#guide`, added inline `#genHistoryCard`, fixed Dark Mode atomic toggle, mobile `.trap-card` overflow, popover edge clamping, and `.code-pre code` background striping. |
 | 2026-12-17 | `context` | Bootstrapped `AGENTS.md` and `PROJECT_CONTEXT.md` following the `project-context` skill protocol. |
+| 2026-12-17 | `v1.3.0` | Added `js/data-part5-hk221.js` (50Q full HK221 Final Exam Code 2211 in 100% EN + 15Q Ngũ Âm Điện Toán gap closers = 310 Qs), 8 S-Tier traps (`T49`–`T56` = 56 traps), 2 SVG flowcharts (`hk221_q10_flowchart`, `hk221_q39_flowchart`), 5-option (`A–E`) & `noShuffleOpts` support, dedicated HK221 & Ngũ Âm Mock Exam presets + Practice/Browse filters, and Solution 2211 automated key verification. |
